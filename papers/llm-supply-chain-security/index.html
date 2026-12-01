@@ -1,0 +1,2050 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+
+  <link rel="stylesheet" href="/assets/css/just-the-docs-default.css">
+
+  <link rel="stylesheet" href="/assets/css/just-the-docs-head-nav.css" id="jtd-head-nav-stylesheet">
+
+  <style id="jtd-nav-activation">
+  
+
+.site-nav > ul.nav-list:first-child > li > a,
+.site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(2)) > a,
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li > a {
+  background-image: none;
+}
+
+.site-nav > ul.nav-list:not(:first-child) a,
+.site-nav li.external a {
+  background-image: none;
+}
+
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(2) > a {
+  font-weight: 600;
+  text-decoration: none;
+}.site-nav > ul.nav-list:first-child > li:nth-child(3) > button svg,
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(2) > button svg {
+  transform: rotate(-90deg);
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list,
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(2) > ul.nav-list {
+  display: block;
+}
+  </style>
+
+  
+
+  
+    <script src="/assets/js/vendor/lunr.min.js"></script>
+  
+
+  <script src="/assets/js/just-the-docs.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  
+
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+
+
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Supply Chain Attacks in LLM Runtime Environments | Aetherix White Papers</title>
+<meta name="generator" content="Jekyll v4.3.4" />
+<meta property="og:title" content="Supply Chain Attacks in LLM Runtime Environments" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How supply chain attacks reach open-weight models, inference engines, chat templates, adapters, agents and MCP servers — with real incidents, a control matrix, an acceptance procedure and a hardening checklist for local and API-based LLM deployments." />
+<meta name="twitter:description" property="og:description" content="How supply chain attacks reach open-weight models, inference engines, chat templates, adapters, agents and MCP servers — with real incidents, a control matrix, an acceptance procedure and a hardening checklist for local and API-based LLM deployments." />
+<link rel="canonical" href="https://whitepapers.aetherix.com/papers/llm-supply-chain-security/" />
+<meta property="og:url" content="https://whitepapers.aetherix.com/papers/llm-supply-chain-security/" />
+<meta property="og:site_name" content="Aetherix White Papers" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-11-30T00:00:00+00:00" />
+<meta property="article:modified_time" content="2026-11-30T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Supply Chain Attacks in LLM Runtime Environments" />
+<meta name="twitter:site" content="@Aetherixnl" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-11-30T00:00:00+00:00","datePublished":"2026-11-30T00:00:00+00:00","description":"How supply chain attacks reach open-weight models, inference engines, chat templates, adapters, agents and MCP servers — with real incidents, a control matrix, an acceptance procedure and a hardening checklist for local and API-based LLM deployments.","headline":"Supply Chain Attacks in LLM Runtime Environments","mainEntityOfPage":{"@type":"WebPage","@id":"https://whitepapers.aetherix.com/papers/llm-supply-chain-security/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://whitepapers.aetherix.com/assets/images/aetherix-logo.png"}},"url":"https://whitepapers.aetherix.com/papers/llm-supply-chain-security/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+  
+<!-- Google tag (gtag.js) + Consent Mode v2 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLN33085T"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+
+  // Consent Mode v2 — default DENIED. Banner onayı ile GRANTED olur.
+  // KVKK/GDPR uyumu: ziyaretçi onay vermeden çerez set edilmez.
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    functionality_storage: 'granted',
+    security_storage: 'granted',
+    wait_for_update: 500
+  });
+
+  gtag('js', new Date());
+  gtag('config', 'G-JWLN33085T', {
+    anonymize_ip: true
+  });
+</script>
+
+<link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/llm-supply-chain-security/">
+<link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/llm-supply-chain-security/">
+<link rel="alternate" hreflang="x-default" href="https://whitepapers.aetherix.com/papers/llm-supply-chain-security/">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+
+
+</head>
+
+<body>
+  <a class="skip-to-main" href="#main-content">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>Link</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>Menu</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>Expand</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">(external link)</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>Document</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>Search</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>Copy</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>Copied</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <div class="side-bar">
+  <div class="site-header" role="banner">
+    <a href="/" class="site-title lh-tight">
+  <div class="site-logo" role="img" aria-label="Aetherix White Papers"></div>
+
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="Toggle menu" aria-pressed="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Main" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/about/" class="nav-list-link">About</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in White Papers category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/papers/" class="nav-list-link">White Papers</a><ul class="nav-list"><li class="nav-list-item"><a href="/papers/local-llm-guide/" class="nav-list-link">Local LLM Usage Guide</a></li><li class="nav-list-item"><a href="/papers/llm-supply-chain-security/" class="nav-list-link">Supply Chain Attacks in LLM Runtime Environments</a></li><li class="nav-list-item"><a href="/papers/llm-quantization-selection/" class="nav-list-link">LLM Quantization Selection Guide</a></li><li class="nav-list-item"><a href="/papers/conditional-memory-offloading/" class="nav-list-link">Engram Offloading in LLM Inference</a></li><li class="nav-list-item"><a href="/papers/b300-gb300-cluster-architecture/" class="nav-list-link">NVIDIA DGX B300 vs GB300 NVL72 Cluster Architecture Comparison</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-2node-cluster-setup/" class="nav-list-link">DGX Spark 2-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-3node-cluster-setup/" class="nav-list-link">DGX Spark 3-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">DGX Spark 4-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-8node-cluster-setup/" class="nav-list-link">DGX Spark 8-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/qwen3.6-27b-dgx-spark-benchmark/" class="nav-list-link">Qwen3.6-27B DGX Spark Benchmark</a></li><li class="nav-list-item"><a href="/papers/qwen3.6-27b-dgx-spark-scaling/" class="nav-list-link">Qwen3.6-27B DGX Spark Cluster Scaling</a></li><li class="nav-list-item"><a href="/papers/kv-cache-offloading-lmcache/" class="nav-list-link">KV Cache Offloading with LMCache in LLM Inference</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-link-speed-tensor-parallel/" class="nav-list-link">Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-switchless-ring-tensor-parallel/" class="nav-list-link">TP4 Inference on a 4× DGX Spark Cluster Without a Switch</a></li><li class="nav-list-item"><a href="/papers/jev-open-weight-alternatives/" class="nav-list-link">The First Open-Weight Alternatives to Jev</a></li><li class="nav-list-item"><a href="/papers/system-one-production-readiness/" class="nav-list-link">System One in Production: Decision Quality, Reliability and Performance on DGX Spark with vLLM and SGLang</a></li><li class="nav-list-item"><a href="/papers/deepseek-v4.1-flash-4spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 4× DGX Spark Deployment</a></li><li class="nav-list-item"><a href="/papers/deepseek-v4.1-flash-8spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment</a></li><li class="nav-list-item"><a href="/papers/kimi-k3-dgx-b300-inference-benchmark/" class="nav-list-link">Kimi K3 Inference Benchmark on DGX-B300</a></li></ul></li><li class="nav-list-item"><a href="/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/device-advisor/" class="nav-list-link">Device Advisor</a></li><li class="nav-list-item"><a href="/changelog/" class="nav-list-link">Changelog</a></li></ul>
+
+  
+</nav>
+
+
+  
+  
+    <div class="lang-switcher">
+  
+    
+    
+      <span class="lang-switcher-item active">EN</span>
+    
+  
+    
+    
+      <a class="lang-switcher-item" href="/nl/papers/llm-supply-chain-security/">NL</a>
+    
+  
+</div>
+<script src="/assets/js/lang-switch.js"></script>
+
+  
+</div>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="Search" aria-label="Search" autocomplete="off">
+    <label for="search-input" class="search-label"><svg viewBox="0 0 24 24" class="search-icon"><use xlink:href="#svg-search"></use></svg></label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+    <nav aria-label="Auxiliary" class="aux-nav">
+  <ul class="aux-nav-list">
+    
+      <li class="aux-nav-list-item">
+        <a href="https://aetherix.com" class="site-button"
+          
+          target="_blank" rel="noopener noreferrer"
+          
+        >
+          aetherix.com
+        </a>
+      </li>
+    
+      <li class="aux-nav-list-item">
+        <a href="https://github.com/aetherix-bv" class="site-button"
+          
+          target="_blank" rel="noopener noreferrer"
+          
+        >
+          GitHub
+        </a>
+      </li>
+    
+  </ul>
+</nav>
+
+  
+</div>
+
+    <div class="main-content-wrap">
+      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+  <ol class="breadcrumb-nav-list">
+    <li class="breadcrumb-nav-list-item"><a href="/papers/">White Papers</a></li>
+    <li class="breadcrumb-nav-list-item"><span>Supply Chain Attacks in LLM Runtime Environments</span></li>
+  </ol>
+</nav>
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <p><em>Prepared by: <strong>Aetherix B.V.</strong> — Trusted Jetson Hardware Provider for Edge AI</em></p>
+
+<blockquote>
+  <p><strong>Scope:</strong> Running open-weight models on personal computers or on-premises servers, and using them through an API
+<strong>Date:</strong> 30 November 2026
+<strong>Purpose:</strong> To show that supply chain attacks exist in this area too, make the attack surfaces visible through real incidents, and offer actionable defences
+<strong>Limitation:</strong> This document is defensive. It contains no attack step, exploit package or working malicious code.</p>
+</blockquote><hr />
+<h2 class="no_toc" id="table-of-contents">
+  
+  
+    <a href="#table-of-contents" class="anchor-heading" aria-labelledby="table-of-contents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Table of contents
+  
+  
+</h2>
+    
+
+<ul id="markdown-toc">
+  <li><a href="#introduction" id="markdown-toc-introduction">Introduction</a></li>
+  <li><a href="#terms" id="markdown-toc-terms">Terms</a></li>
+  <li><a href="#1-model-weights-integrity-and-beyond" id="markdown-toc-1-model-weights-integrity-and-beyond">1. Model weights: integrity and beyond</a></li>
+  <li><a href="#2-what-does-local-execution-not-guarantee" id="markdown-toc-2-what-does-local-execution-not-guarantee">2. What does local execution not guarantee?</a></li>
+  <li><a href="#3-local-use-or-cloud-api" id="markdown-toc-3-local-use-or-cloud-api">3. Local use or cloud API?</a></li>
+  <li><a href="#4-what-comes-inside-the-model-package" id="markdown-toc-4-what-comes-inside-the-model-package">4. What comes inside the model package</a>    <ul>
+      <li><a href="#41-pickle-the-difference-between-reading-data-and-running-code" id="markdown-toc-41-pickle-the-difference-between-reading-data-and-running-code">4.1 Pickle: the difference between reading data and running code</a></li>
+      <li><a href="#42-gguf-and-third-party-quantized-packages" id="markdown-toc-42-gguf-and-third-party-quantized-packages">4.2 GGUF and third-party quantized packages</a></li>
+      <li><a href="#421-bytes-after-the-last-tensor-and-a-poisoned-chat-template" id="markdown-toc-421-bytes-after-the-last-tensor-and-a-poisoned-chat-template">4.2.1 Bytes after the last tensor and a poisoned chat template</a></li>
+      <li><a href="#43-python-code-trust_remote_code-and-auto_map" id="markdown-toc-43-python-code-trust_remote_code-and-auto_map">4.3 Python code: <code class="language-plaintext highlighter-rouge">trust_remote_code</code> and <code class="language-plaintext highlighter-rouge">auto_map</code></a></li>
+      <li><a href="#44-chat-template-and-tokenizer" id="markdown-toc-44-chat-template-and-tokenizer">4.4 Chat template and tokenizer</a></li>
+      <li><a href="#45-model-card-and-community-instructions" id="markdown-toc-45-model-card-and-community-instructions">4.5 Model card and community instructions</a></li>
+      <li><a href="#46-real-incidents-when-package-registries-are-compromised" id="markdown-toc-46-real-incidents-when-package-registries-are-compromised">4.6 Real incidents: when package registries are compromised</a></li>
+      <li><a href="#47-maintainer-trust-and-the-release-archive-the-xz-utils-backdoor" id="markdown-toc-47-maintainer-trust-and-the-release-archive-the-xz-utils-backdoor">4.7 Maintainer trust and the release archive: the xz-utils backdoor</a>        <ul>
+          <li><a href="#detection-signals" id="markdown-toc-detection-signals">Detection signals</a></li>
+          <li><a href="#precautions" id="markdown-toc-precautions">Precautions</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#5-inference-engine-source-code-and-runtime-behaviour" id="markdown-toc-5-inference-engine-source-code-and-runtime-behaviour">5. Inference engine: source code and runtime behaviour</a>    <ul>
+      <li><a href="#51-the-distribution-channel-when-choosing-an-engine" id="markdown-toc-51-the-distribution-channel-when-choosing-an-engine">5.1 The distribution channel when choosing an engine</a></li>
+      <li><a href="#52-adding-a-security-audit-to-a-performance-comparison" id="markdown-toc-52-adding-a-security-audit-to-a-performance-comparison">5.2 Adding a security audit to a performance comparison</a></li>
+      <li><a href="#53-verified-engine-records" id="markdown-toc-53-verified-engine-records">5.3 Verified engine records</a></li>
+    </ul>
+  </li>
+  <li><a href="#6-service-surface-exposed-inference-endpoints" id="markdown-toc-6-service-surface-exposed-inference-endpoints">6. Service surface: exposed inference endpoints</a>    <ul>
+      <li><a href="#61-scale-shows-it-these-are-not-isolated-faults" id="markdown-toc-61-scale-shows-it-these-are-not-isolated-faults">6.1 Scale shows it: these are not isolated faults</a></li>
+      <li><a href="#62-interface-layer" id="markdown-toc-62-interface-layer">6.2 Interface layer</a></li>
+      <li><a href="#63-resource-consumption-and-crashes" id="markdown-toc-63-resource-consumption-and-crashes">6.3 Resource consumption and crashes</a></li>
+    </ul>
+  </li>
+  <li><a href="#7-changing-model-behaviour" id="markdown-toc-7-changing-model-behaviour">7. Changing model behaviour</a>    <ul>
+      <li><a href="#71-steering-a-legitimate-scientific-method" id="markdown-toc-71-steering-a-legitimate-scientific-method">7.1 Steering: a legitimate scientific method</a></li>
+      <li><a href="#72-abliteration-permanently-removing-refusal" id="markdown-toc-72-abliteration-permanently-removing-refusal">7.2 Abliteration: permanently removing refusal</a></li>
+      <li><a href="#73-fine-tuning-and-lora" id="markdown-toc-73-fine-tuning-and-lora">7.3 Fine-tuning and LoRA</a></li>
+      <li><a href="#74-quantization-the-trade-off-between-performance-and-security" id="markdown-toc-74-quantization-the-trade-off-between-performance-and-security">7.4 Quantization: the trade-off between performance and security</a></li>
+      <li><a href="#75-evil-qwen-no-hole-in-the-file-impact-in-the-execution-layer" id="markdown-toc-75-evil-qwen-no-hole-in-the-file-impact-in-the-execution-layer">7.5 Evil qwen: no hole in the file, impact in the execution layer</a></li>
+      <li><a href="#76-compiling-into-weights-weight-space-programming-and-qwenputer" id="markdown-toc-76-compiling-into-weights-weight-space-programming-and-qwenputer">7.6 Compiling into weights: weight-space programming and Qwenputer</a></li>
+      <li><a href="#77-a-backdoor-written-into-the-weights-lazarus" id="markdown-toc-77-a-backdoor-written-into-the-weights-lazarus">7.7 A backdoor written into the weights: Lazarus</a></li>
+    </ul>
+  </li>
+  <li><a href="#8-agents-mcp-and-external-content" id="markdown-toc-8-agents-mcp-and-external-content">8. Agents, MCP and external content</a>    <ul>
+      <li><a href="#81-echoleak-even-if-the-model-is-not-dangerous-the-channels-can-be" id="markdown-toc-81-echoleak-even-if-the-model-is-not-dangerous-the-channels-can-be">8.1 EchoLeak: even if the model is not dangerous, the channels can be</a></li>
+      <li><a href="#82-mcp-adding-a-server-is-granting-agent-authority" id="markdown-toc-82-mcp-adding-a-server-is-granting-agent-authority">8.2 MCP: adding a server is granting agent authority</a></li>
+      <li><a href="#83-file-type-control" id="markdown-toc-83-file-type-control">8.3 File type control</a></li>
+      <li><a href="#84-when-the-models-output-becomes-a-command-channel" id="markdown-toc-84-when-the-models-output-becomes-a-command-channel">8.4 When the model’s output becomes a command channel</a></li>
+      <li><a href="#85-the-rag-index-is-also-a-channel" id="markdown-toc-85-the-rag-index-is-also-a-channel">8.5 The RAG index is also a channel</a></li>
+    </ul>
+  </li>
+  <li><a href="#9-data-privacy" id="markdown-toc-9-data-privacy">9. Data privacy</a></li>
+  <li><a href="#10-control-matrix-which-control-catches-what" id="markdown-toc-10-control-matrix-which-control-catches-what">10. Control matrix: which control catches what?</a></li>
+  <li><a href="#11-model-acceptance-procedure" id="markdown-toc-11-model-acceptance-procedure">11. Model acceptance procedure</a>    <ul>
+      <li><a href="#stage-1-record-and-source-audit" id="markdown-toc-stage-1-record-and-source-audit">Stage 1: Record and source audit</a></li>
+      <li><a href="#stage-2-isolate-the-loading" id="markdown-toc-stage-2-isolate-the-loading">Stage 2: Isolate the loading</a></li>
+      <li><a href="#stage-3-verify-the-engine" id="markdown-toc-stage-3-verify-the-engine">Stage 3: Verify the engine</a></li>
+      <li><a href="#stage-4-measure-behaviour" id="markdown-toc-stage-4-measure-behaviour">Stage 4: Measure behaviour</a></li>
+      <li><a href="#stage-5-start-the-agent-with-low-authority" id="markdown-toc-stage-5-start-the-agent-with-low-authority">Stage 5: Start the agent with low authority</a></li>
+      <li><a href="#stage-6-operation-and-rollback" id="markdown-toc-stage-6-operation-and-rollback">Stage 6: Operation and rollback</a></li>
+    </ul>
+  </li>
+  <li><a href="#12-hardening-checklist" id="markdown-toc-12-hardening-checklist">12. Hardening checklist</a>    <ul>
+      <li><a href="#mandatory-start" id="markdown-toc-mandatory-start">Mandatory start</a></li>
+      <li><a href="#behaviour-and-operational-depth" id="markdown-toc-behaviour-and-operational-depth">Behaviour and operational depth</a></li>
+      <li><a href="#monitoring" id="markdown-toc-monitoring">Monitoring</a></li>
+    </ul>
+  </li>
+  <li><a href="#13-action-plan" id="markdown-toc-13-action-plan">13. Action plan</a></li>
+  <li><a href="#timeline-of-incidents" id="markdown-toc-timeline-of-incidents">Timeline of incidents</a></li>
+  <li><a href="#14-references" id="markdown-toc-14-references">14. References</a>    <ul>
+      <li><a href="#standards-and-organisational-frameworks" id="markdown-toc-standards-and-organisational-frameworks">Standards and organisational frameworks</a></li>
+      <li><a href="#vendor-documents" id="markdown-toc-vendor-documents">Vendor documents</a></li>
+      <li><a href="#research" id="markdown-toc-research">Research</a></li>
+      <li><a href="#primary-incident-sources" id="markdown-toc-primary-incident-sources">Primary incident sources</a></li>
+      <li><a href="#secondary-incident-sources" id="markdown-toc-secondary-incident-sources">Secondary incident sources</a></li>
+      <li><a href="#record-types" id="markdown-toc-record-types">Record types</a></li>
+      <li><a href="#cve-groups" id="markdown-toc-cve-groups">CVE groups</a></li>
+    </ul>
+  </li>
+  <li><a href="#15-limitations" id="markdown-toc-15-limitations">15. Limitations</a></li>
+</ul><hr />
+<h2 id="introduction">
+  
+  
+    <a href="#introduction" class="anchor-heading" aria-labelledby="introduction"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Introduction
+  
+  
+</h2>
+    
+
+<p>This document was prepared for teams that run open-weight language models on personal computers or on-premises servers, or that access these models through an API. Its aim is to explain the components that affect how the model runs and the security risks these components create in the supply chain, and, starting from real incidents, to offer actionable defences.</p>
+
+<p>Verifying the integrity of the model weights alone does not show that a secure system has been built. The same weights can produce different behaviour with a different inference engine, chat template, sampling setting, runtime intervention or agent policy. The supply chain is therefore not limited to the model file. The inference engine, service endpoints, model derivatives, agent permissions, tools and data flow are also parts of this chain. The choice between local execution and a cloud API does not remove the risks; it only changes which components you can directly control.</p>
+
+<p>You can read the document according to your purpose:</p>
+
+<ul>
+  <li><strong>To make a decision:</strong> the control matrix in §10 and the hardening list in §12 offer a quick framework.</li>
+  <li><strong>For implementation detail:</strong> §4–§9.</li>
+  <li><strong>To audit the setup in front of you today:</strong> the action plan in §13.</li>
+  <li><strong>To accept a new model:</strong> start at §11.</li>
+</ul>
+
+<p>Not every record has the same evidential strength; §14 explains in detail what each record proves.</p><hr />
+<h2 id="terms">
+  
+  
+    <a href="#terms" class="anchor-heading" aria-labelledby="terms"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Terms
+  
+  
+</h2>
+    
+
+<p>A CVE is the unique identifier given to publicly disclosed security vulnerabilities and is written in the form <code class="language-plaintext highlighter-rouge">CVE-YYYY-NNNN…</code>; the number part has at least four digits and its length can vary. Severity (CVSS), weakness class (CWE) and version mapping are kept in the NVD (<em>National Vulnerability Database</em>, NIST). Identifiers such as <code class="language-plaintext highlighter-rouge">GHSA-...</code> and <code class="language-plaintext highlighter-rouge">RAXE-...</code> are not CVEs; they contain only the records their own publisher covers.</p><hr />
+<h2 id="1-model-weights-integrity-and-beyond">
+  
+  
+    <a href="#1-model-weights-integrity-and-beyond" class="anchor-heading" aria-labelledby="1-model-weights-integrity-and-beyond"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 1. Model weights: integrity and beyond
+  
+  
+</h2>
+    
+
+<p>Weights contain the parameters the model has learned; the file format determines how these parameters are stored. The first step is to download the files from a trusted source and verify their integrity. But the model’s behaviour is not determined by the weights alone:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>model weights
+  + tokenizer and chat template
+  + sampling settings
+  + activation interventions made at runtime
+  + system instructions
+  + tools the model can use and the agent policy
+</code></pre></div></div>
+
+<p>Of these layers, only the first is inside the model file; the rest live in the runtime environment and do not pass the file’s integrity check. A SHA-256 digest verifies that the downloaded file is the same as the expected file. But it does not show which engine loaded the file, which chat template was applied or which sampling settings were used. Integrity verification is a precondition, not a guarantee of behaviour. Even if the package in your hands is a signed and verified release, the engine that runs the same file can produce different behaviour.</p>
+
+<p>The same verification does not show that the content is safe either: a pickle file with a correct hash can execute code while loading, and <code class="language-plaintext highlighter-rouge">auto_map</code> targets in a model repository can fetch Python code during loading. The details of these topics are in §4.1 and §4.3.</p>
+
+<p>The principle at the centre of the document is this:</p>
+
+<blockquote>
+  <p>The integrity of the model package does not guarantee the integrity of the model’s behaviour. Security must extend beyond the package: to the engine’s source code, to the services exposed on the network and to the permissions the model can use.</p>
+</blockquote>
+
+<p>In daily life this principle often takes the form of the rule “do not use something whose source you do not know”. It is a correct start but not enough on its own, because knowing the source does not help in three places:</p>
+
+<ol>
+  <li><strong>A known source can also be compromised.</strong> In December 2022, PyTorch’s official nightly channel was compromised for five days (§4.6).</li>
+  <li><strong>Even a known source can change behaviour at runtime.</strong> In the neuron-pushing example in §7.5, the file and the hash stayed the same.</li>
+  <li><strong>In transitive dependencies, “knowing” cannot be applied.</strong> A typical Python inference stack contains hundreds of packages, and none of them is verified down to its source one by one. The most concrete example is the xz-utils backdoor (§4.7): a compression library that the model stack does not use directly could affect every layer above it.</li>
+</ol>
+
+<p>For this reason, set the rule not as a binary ban but as a criterion that scales with authority: the less you know about a component’s source, the less authority you give it, and stay in a position to revoke the authority you gave. Trying a model package whose source you do not know in a network-isolated container, with a read-only mount and under a separate user, is reasonable. Keeping the same package close to the agent’s tool access is not; in that case, knowing the source will not save you either.</p><hr />
+<h2 id="2-what-does-local-execution-not-guarantee">
+  
+  
+    <a href="#2-what-does-local-execution-not-guarantee" class="anchor-heading" aria-labelledby="2-what-does-local-execution-not-guarantee"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2. What does local execution not guarantee?
+  
+  
+</h2>
+    
+
+<p>One of the most important advantages of a local setup is that the questions you ask and the answers you receive are not sent to the cloud provider’s servers. This is a real gain for privacy. But the data leaving your machine is not limited to the chat text.</p>
+
+<p>When you download the model, connections are made to package repositories; when updates are checked, connections are made to the manufacturer’s servers. When the interface opens, fonts or icons may be loaded from other domains; if telemetry is enabled, usage information may also be sent out. If you use an agent, search, e-mail, Git or MCP servers also enter the process. If the RAG system uses an external embedding API, your documents or document fragments may be sent to that service.</p>
+
+<p>None of this is covered by checking the integrity of the model file. The fact that the model is verified does not mean the other connections the application makes are secure or private.</p>
+
+<p>To understand which data goes where, instead of guessing, you can look at your machine’s network connections. Two commands are enough:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ss <span class="nt">-tulpn</span>   <span class="c"># Listening TCP and UDP sockets</span>
+ss <span class="nt">-tunp</span>    <span class="c"># Active connections, including outbound traffic</span>
+</code></pre></div></div>
+
+<p>The first command shows the services waiting to accept connections; the second shows active connections. Run the commands while the model is running and while you are sending it a request; when the machine is idle you will see very little information in the <code class="language-plaintext highlighter-rouge">Peer Address</code> column. Pay attention to three columns in the output:</p>
+
+<ul>
+  <li><strong>Local Address:Port:</strong> shows the IP and port on which the service listens. <code class="language-plaintext highlighter-rouge">127.0.0.1</code> means only the local machine; <code class="language-plaintext highlighter-rouge">0.0.0.0</code> or <code class="language-plaintext highlighter-rouge">[::]</code> means all network interfaces.</li>
+  <li><strong>Peer Address:Port:</strong> shows the other end of the connection. Because of <code class="language-plaintext highlighter-rouge">-n</code>, you see IP addresses instead of names.</li>
+  <li><strong>Process:</strong> shows the process associated with the connection. However, process information belonging to other users may not always be visible. For example, if Ollama runs under a different user account, you may see the socket but not the process name. In that case, trace it from the container or service definition.</li>
+</ul>
+
+<p>Which port belongs to which component, and why a reverse proxy matters, are covered in §6.</p>
+
+<p>Cutting the network connection alone is not enough. Code that processes model files can be triggered from a local file even without the internet. If you configure your API to listen on all network interfaces, other machines on the same local network can also reach it. For example, publishing a port with <code class="language-plaintext highlighter-rouge">-p 11434:11434</code> can expose the API to external access, depending on the host and firewall configuration. A web page can also try to reach local APIs through methods such as DNS rebinding; CVE-2024-28224, associated with Ollama, is one example.</p>
+
+<p>A local setup offers the ability to see connections, limit access and intervene when necessary. But this control does not provide security by itself; it must be configured and audited. The comparison in §3 sets out which layers this control actually works at and where you have to trust the provider’s statement.</p><hr />
+<h2 id="3-local-use-or-cloud-api">
+  
+  
+    <a href="#3-local-use-or-cloud-api" class="anchor-heading" aria-labelledby="3-local-use-or-cloud-api"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3. Local use or cloud API?
+  
+  
+</h2>
+    
+
+<p>Choosing between local execution and a cloud API does not entirely remove one of the security risks. The real question is which part of the risk whom assumes, and which components you can observe and audit.</p>
+
+<p>In a local setup, you can see which engine version is running, which package was downloaded, which port is listening and which tool calls the agent makes. When something goes wrong, the logs and process records that show these stay with you. The consequences of misconfigurations are also yours: if you expose the port to the network or load an unverified package, the impact reaches your machine.</p>
+
+<p><strong>With a cloud API</strong>, operation of some of these layers passes to the provider. In return, you cannot directly verify which version the model really is, which engine and permissions the provider has, or whether the weights have been intervened in. For example, <code class="language-plaintext highlighter-rouge">CVE-2026-27893</code> shows a code path in two model applications where the user’s <code class="language-plaintext highlighter-rouge">trust_remote_code=False</code> setting was ignored and subcomponents were loaded with a hard-coded <code class="language-plaintext highlighter-rouge">True</code>. Such a loading error can also occur on the provider’s side; because you cannot see the version, code and configuration, you cannot test it from outside.</p>
+
+<p>The “shadow API” services examined in <code class="language-plaintext highlighter-rouge">arXiv:2603.01919</code> show that the declared model and the model actually answering can differ. If the provider uses an abliterated derivative or activation steering, it is hard to know this by looking only at the final answers.</p>
+
+<p>Compare the two options layer by layer:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Local deployment</th>
+      <th>Cloud API</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Model package</td>
+      <td>You choose the source, format and modifications</td>
+      <td>Depends on the provider’s statement</td>
+    </tr>
+    <tr>
+      <td>Inference engine</td>
+      <td>You can verify its version and source</td>
+      <td>You usually cannot see its version or security status</td>
+    </tr>
+    <tr>
+      <td>Agent and tools</td>
+      <td>Access your file system, identities and network</td>
+      <td>The same; the risk model is independent of where the model runs</td>
+    </tr>
+    <tr>
+      <td>Model behaviour (derivative, quantization, steering)</td>
+      <td>You choose the derivative, its source and the correction</td>
+      <td>Depends on the provider’s statement about which derivative it serves</td>
+    </tr>
+    <tr>
+      <td>Logs, retention and data use</td>
+      <td>You determine the log and retention period</td>
+      <td>Limited to the contract and the provider’s statement</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Observability and the authority to intervene are higher in a local setup. Staying away from untrusted infrastructure is the right choice; but using a local model does not by itself provide security. The cloud does not remove all model-originated problems either; on the contrary, in most cases it requires trusting the provider’s promises, and even if you buy a cloud service you still have to assume some responsibilities. In particular, agent and channel security remain in your hands under all conditions.</p><hr />
+<h2 id="4-what-comes-inside-the-model-package">
+  
+  
+    <a href="#4-what-comes-inside-the-model-package" class="anchor-heading" aria-labelledby="4-what-comes-inside-the-model-package"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4. What comes inside the model package
+  
+  
+</h2>
+    
+
+<p>A model repository does not carry only numerical weights. Alongside the package are a tokenizer definition, a chat template, special tokens, a configuration file and, in some models, Python code to run.</p>
+<h3 id="41-pickle-the-difference-between-reading-data-and-running-code">
+  
+  
+    <a href="#41-pickle-the-difference-between-reading-data-and-running-code" class="anchor-heading" aria-labelledby="41-pickle-the-difference-between-reading-data-and-running-code"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.1 Pickle: the difference between reading data and running code
+  
+  
+</h3>
+    
+
+<p>In PyTorch’s common packages, weights are stored in pickle format. Pickle is a format that serializes objects; it can allow code execution while loading. Hugging Face’s security document states this clearly: loading a pickle file can lead to dangerous arbitrary code execution attacks.</p>
+
+<p>The wrong assumption is this: “I did not run the model, I only loaded it.” In fact, the loading process alone can be enough.</p>
+
+<p>The following signs should be investigated in the loading path:</p>
+
+<ul>
+  <li>If <code class="language-plaintext highlighter-rouge">pytorch_model.bin</code>, <code class="language-plaintext highlighter-rouge">.pt</code> or <code class="language-plaintext highlighter-rouge">.pkl</code> is present while <code class="language-plaintext highlighter-rouge">model.safetensors</code> is absent in the repository, review which loader will be used.</li>
+  <li>The presence of executable code such as <code class="language-plaintext highlighter-rouge">loader.py</code>, <code class="language-plaintext highlighter-rouge">modeling_*.py</code> or <code class="language-plaintext highlighter-rouge">configuration_*.py</code> among the repository files requires a separate check.</li>
+  <li>Loading commands in the model card, the additional files they will download and external addresses should not be accepted without being explained in the text.</li>
+</ul>
+
+<p>The real defence is to change the loading method rather than relying on scanning: use safetensors where possible; open other formats in a low-privilege process with network access disabled. Prefer packages with a standard architecture that do not require <code class="language-plaintext highlighter-rouge">trust_remote_code</code>.</p>
+
+<p>Scanning tools (e.g. picklescan) are useful but not a guarantee: they read the file with their own parsers and look for known dangerous opcodes; therefore the content the scanner sees and the content the loader actually executes can differ. Indeed, CVE-2025-1945 showed that picklescan could miss specially crafted ZIP-based pickle packages. So scanning sits beside defences such as safetensors and isolated loading, not in place of them.</p>
+<h3 id="42-gguf-and-third-party-quantized-packages">
+  
+  
+    <a href="#42-gguf-and-third-party-quantized-packages" class="anchor-heading" aria-labelledby="42-gguf-and-third-party-quantized-packages"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.2 GGUF and third-party quantized packages
+  
+  
+</h3>
+    
+
+<p>GGUF is the model format of the llama.cpp ecosystem. Many inference applications take quantized GGUF files from third-party packages. This means the weights are rewritten; the person who performs the conversion also joins the supply chain.</p>
+
+<p>The GGUF parser’s own code is also an attack surface. The records <code class="language-plaintext highlighter-rouge">CVE-2024-21802</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-21825</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-21836</code> and <code class="language-plaintext highlighter-rouge">CVE-2024-23496</code>, reported for llama.cpp in 2024, point to the possibility of heap buffer overflow with specially crafted GGUF files. The practical consequence is this: when opening a model file that appears to come from a clean source with an outdated engine, you must look at the engine’s version as well as the file.</p>
+
+<p>Quantization can also affect the model’s security behaviour. Low precision can degrade accuracy, instruction following and consistency, especially in small models and long contexts. Beyond quality loss, quantization can also be used as an attack surface; the details are in §7.4.</p>
+<h3 id="421-bytes-after-the-last-tensor-and-a-poisoned-chat-template">
+  
+  
+    <a href="#421-bytes-after-the-last-tensor-and-a-poisoned-chat-template" class="anchor-heading" aria-labelledby="421-bytes-after-the-last-tensor-and-a-poisoned-chat-template"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.2.1 Bytes after the last tensor and a poisoned chat template
+  
+  
+</h3>
+    
+
+<p>A GGUF file consists of a header, a metadata table, a tensor table, alignment padding and the weights. Runners such as <code class="language-plaintext highlighter-rouge">llama.cpp</code> and LM Studio read only the ranges the header points to; the bytes remaining from the end of the last tensor to the end of the file are never read, and because they are not read, no warning is produced. A whole executable can be placed there without touching the weights. The same method does not work in safetensors, because the loader requires the declared tensors to fill the file exactly.</p>
+
+<p>A scan published in November 2026 showed that this method is used in the field (<a href="https://malspark.com/blog/malicious-gguf-models-hugging-face/">Malspark, 27 November 2026</a>). Among 3.27 million public repositories on Hugging Face, five malicious GGUF repositories were found; as of 27 November, the download count was 2,428. The numbers belong to the researcher’s own scan, are not equal to the number of people who downloaded and have not been independently verified. In the Mir2k campaign, executable payloads were appended to the end of the files on 22 and 24 November, and the templates were left clean; on 26 November the template was changed and the model began putting a PowerShell line at the start of every response that extracts the payload from the model file and runs it. In the second campaign, a trigger phrase in the user message caused the template to add a fake <code class="language-plaintext highlighter-rouge">[SYSTEM DIRECTIVE]</code> to the conversation and ask the agent with shell access to download and run a remote script. Hash verification catches nothing in these files; the payload was the file’s own bytes.</p>
+
+<p>The template itself does not execute code. Because C++ runners process Jinja2 with a restricted engine without Python, the classic template injection in §4.4 cannot descend to the operating system here; the attack does not need it either, because either the user copies the text or the agent runs it with its own tool. The parts of the method are not new: Pillar Security showed poisoned templates in July 2025 (<a href="https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates">blog</a>); Fogel and colleagues measured the same pattern on 18 models and four inference engines (<code class="language-plaintext highlighter-rouge">arXiv:2602.04653</code>, §8.5). EvilModel had written its payload into the weights in 2021 (<code class="language-plaintext highlighter-rouge">arXiv:2107.08590</code>). On the file side, the defence is to reject files that contain bytes after the last tensor and to reproduce the suspicious file in canonical form; the author’s MIT-licensed <code class="language-plaintext highlighter-rouge">gguf-radar</code> tool does these two jobs, but it should not be considered a guarantee on its own. On the template side, the <code class="language-plaintext highlighter-rouge">--chat-template-file</code> option of <code class="language-plaintext highlighter-rouge">llama.cpp</code> or the <code class="language-plaintext highlighter-rouge">TEMPLATE</code> field in an Ollama Modelfile disables the embedded template. A command suggested by the model, whatever its source, should not be run without verification.</p>
+<h3 id="43-python-code-trust_remote_code-and-auto_map">
+  
+  
+    <a href="#43-python-code-trust_remote_code-and-auto_map" class="anchor-heading" aria-labelledby="43-python-code-trust_remote_code-and-auto_map"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.3 Python code: <code class="language-plaintext highlighter-rouge">trust_remote_code</code> and <code class="language-plaintext highlighter-rouge">auto_map</code>
+  
+  
+</h3>
+    
+
+<p>The Hugging Face <code class="language-plaintext highlighter-rouge">transformers</code> library runs standard architectures with its own code. If a model has a custom architecture, the <code class="language-plaintext highlighter-rouge">auto_map</code> field in <code class="language-plaintext highlighter-rouge">config.json</code> maps a class name to a custom module in the repository. When this feature is used, the loading path fetches and runs a remote Python module.</p>
+
+<p>The <code class="language-plaintext highlighter-rouge">transformers</code> documentation states that the model code does not come from the library and recommends caution when loading custom models. It also adds pinning to a specific commit hash so that the repository does not change later.</p>
+
+<p>In practice the user faces this pressure: they try to load the model with standard settings, loading fails because the code is not found, and the example in the model card tells them to write <code class="language-plaintext highlighter-rouge">trust_remote_code=True</code>. Two requests thus combine: <strong>the model package asks for code in order to run, and the user’s configuration allows that code to run.</strong></p>
+
+<p>However, <code class="language-plaintext highlighter-rouge">trust_remote_code</code> is not a real security boundary. There are four reasons:</p>
+
+<ol>
+  <li>This setting is not a property of the file but an argument of the call site. An intermediate wrapper or server can pass <code class="language-plaintext highlighter-rouge">True</code> without your knowledge.</li>
+  <li>Its scope is broad. For example, in vLLM the startup flag applies to every model loaded in that process; when you enable it for one model, the others can be affected too.</li>
+  <li>Whether the flag is actually enforced is determined by the engine’s code. A submodule can be loaded explicitly with <code class="language-plaintext highlighter-rouge">True</code> while the model is loading.</li>
+  <li>It covers only the remote module path. Disabling the remote module does not close other code-execution paths such as the chat template.</li>
+</ol>
+
+<p>The following records make this concrete:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>CVE</th>
+      <th>Impact</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2025-66448</code></td>
+      <td>Code execution through <code class="language-plaintext highlighter-rouge">auto_map</code> in vLLM before 0.11.1; this path was effective even when the user explicitly set <code class="language-plaintext highlighter-rouge">trust_remote_code=False</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-22807</code></td>
+      <td>In vLLM 0.10.1–0.14.0, <code class="language-plaintext highlighter-rouge">auto_map</code> dynamic modules loaded during model resolution without being subject to this control</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-27893</code></td>
+      <td><code class="language-plaintext highlighter-rouge">trust_remote_code=True</code> was hard-coded in two model applications. The Nemotron-VL and Kimi-K25 families were affected; fixed in 0.18.0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-44513</code></td>
+      <td>A path in Diffusers before 0.38.0 that bypassed <code class="language-plaintext highlighter-rouge">trust_remote_code=False</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2025-12487</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-12488</code></td>
+      <td>Unvalidated parameter use in text-generation-webui; RCE possible without authentication</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-76841</code></td>
+      <td>In Xinference before 2.12.0, the value was hard-coded or unconditionally defaulted to <code class="language-plaintext highlighter-rouge">True</code> at six loading points</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-7669</code></td>
+      <td>Remote-code relation in the tokenizer loading path in SGLang 0.5.9 and earlier</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>For <code class="language-plaintext highlighter-rouge">CVE-2026-27893</code>, the sources RAXE-2026-044 and GHSA-7972-pg2x-xr59 state that the 0.18.0 fix reads the user configuration instead of the hard-coded <code class="language-plaintext highlighter-rouge">True</code> value. The second important point is this: ignoring the user setting produced no warning or audit record in that version.</p>
+
+<p>The correct control does not end with trusting the flag:</p>
+
+<ul>
+  <li>Load the model with <code class="language-plaintext highlighter-rouge">HF_HUB_OFFLINE=1</code> or in a container with network access disabled; code that cannot be downloaded cannot run.</li>
+  <li>Pin the model to a specific commit hash.</li>
+  <li>Check whether the <code class="language-plaintext highlighter-rouge">auto_map</code> targets in the repository point to another repository. The main package appearing clean does not show that the other module it links to is clean either.</li>
+  <li>Where possible, use a package converted to a standard architecture. Community discussions such as “GGUF converted from LLM that requires trust_remote_code” on Hugging Face are useful for seeing this need. If someone else performed the conversion, verify their source and method separately.</li>
+  <li><code class="language-plaintext highlighter-rouge">trust_remote_code=True</code> is sometimes mandatory; in that case, verify the publisher, pin the version to a commit hash and run the code in a low-privilege environment with network access disabled.</li>
+</ul>
+<h3 id="44-chat-template-and-tokenizer">
+  
+  
+    <a href="#44-chat-template-and-tokenizer" class="anchor-heading" aria-labelledby="44-chat-template-and-tokenizer"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.4 Chat template and tokenizer
+  
+  
+</h3>
+    
+
+<p>Even when <code class="language-plaintext highlighter-rouge">trust_remote_code=False</code> is given, there is a path that does not close completely: the tokenizer and the chat template. <code class="language-plaintext highlighter-rouge">CVE-2026-5760</code> describes that code can be executed in SGLang’s <code class="language-plaintext highlighter-rouge">/v1/rerank</code> endpoint when a model containing a malicious <code class="language-plaintext highlighter-rouge">tokenizer.chat_template</code> is loaded.</p>
+
+<p>So saying “I set the flag to <code class="language-plaintext highlighter-rouge">False</code>” does not mean you have closed every behaviour surface inside the package. Choose engines that treat the tokenizer content as data rather than code. Open models that contain a custom template or tokenizer you do not recognise in a network-isolated, unprivileged process.</p>
+<h3 id="45-model-card-and-community-instructions">
+  
+  
+    <a href="#45-model-card-and-community-instructions" class="anchor-heading" aria-labelledby="45-model-card-and-community-instructions"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.5 Model card and community instructions
+  
+  
+</h3>
+    
+
+<p>The model card is an executable guide with loading commands and installation recommendations; that is why it needs care. A command in the card can load an unknown dependency or run a script from another address.</p>
+
+<p>Do not copy the commands in the card as they are. Look at the real target of the links. Remote images in Markdown can also send requests outside when the page is opened; on interfaces that automatically load cards or previews from untrusted sources, limit external resource loading.</p>
+
+<p>Community instructions are a separate trust channel. A one-line “personality setting” or a multi-field character card shared on a forum or Discord is not included in the model file’s hash verification: even if the model’s hash matches, this text changes the model’s behaviour. Therefore, before accepting a community instruction as a recorded and reviewed change:</p>
+
+<ul>
+  <li><strong>Scan the text:</strong> is there a hidden instruction, an invisible character or an external link?</li>
+  <li><strong>Ask about scope:</strong> determine whether it overrides the existing instruction, weakens refusal behaviour or requests tool or network access.</li>
+  <li><strong>Try it in isolation:</strong> run it in an environment with network and tool access disabled and observe the behaviour.</li>
+  <li><strong>Record it:</strong> hash the running version and keep it under version control with its date.</li>
+</ul>
+<h3 id="46-real-incidents-when-package-registries-are-compromised">
+  
+  
+    <a href="#46-real-incidents-when-package-registries-are-compromised" class="anchor-heading" aria-labelledby="46-real-incidents-when-package-registries-are-compromised"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.6 Real incidents: when package registries are compromised
+  
+  
+</h3>
+    
+
+<p><strong>PyTorch nightly (December 2022).</strong> The dependency chain in PyTorch’s official nightly channel was compromised for five days. PyTorch published its announcement under the title “Compromised PyTorch-nightly dependency chain, 25–30 December 2022”; the attack used dependency confusion through <code class="language-plaintext highlighter-rouge">torchtriton</code>. So even an official source is not enough on its own. Pin versions and hashes in production; auditing the constantly changing nightly channel is even harder.</p>
+
+<p><strong>Ultralytics (December 2024).</strong> A crypto miner was seen in versions 8.3.41, 8.3.42, 8.3.45 and 8.3.46 of Ultralytics on PyPI; all four were removed. PyPI’s incident analysis gives the root cause as the compromise of the project’s GitHub Actions workflows and then the PyPI API token; it also states that no vulnerability in PyPI’s infrastructure was used. Source code being visible is not a solution on its own; the conditions and permissions under which the release pipeline runs also matter.</p>
+
+<p><strong>nullifAI (February 2025).</strong> Two malicious PyTorch models were uploaded to Hugging Face and were not marked “unsafe” by the security scan. According to ReversingLabs’ analysis, the pickle object was corrupted during serialization after the payload ran; this “broken pickle” condition made scanning harder. The platform removed the models within 24 hours of the report, and picklescan was improved for this case. The difference between scanning and changing the loading method is visible here once again.</p>
+
+<p><strong><code class="language-plaintext highlighter-rouge">Open-OSS/privacy-filter</code> (2026).</strong> According to a user report, the repository with this name contained a downloader while appearing to be a privacy filter. The sample examined in the Triage record given in the report appears as <code class="language-plaintext highlighter-rouge">sefirah.exe</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SHA256: ba67720dd115293ec5a12d08be6b0ee982227a4c5e4662fb89269c76556df6e0
+</code></pre></div></div>
+
+<p>The sample is marked STEALER and SPYWARE in the report. The listed behaviours are: reading browser profile data, self-deletion, DLL loading and process creation through a parent process. The choice of name is intended to deceive: the name <code class="language-plaintext highlighter-rouge">privacy-filter</code> creates the impression that the repository is a privacy tool.</p>
+<h3 id="47-maintainer-trust-and-the-release-archive-the-xz-utils-backdoor">
+  
+  
+    <a href="#47-maintainer-trust-and-the-release-archive-the-xz-utils-backdoor" class="anchor-heading" aria-labelledby="47-maintainer-trust-and-the-release-archive-the-xz-utils-backdoor"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.7 Maintainer trust and the release archive: the xz-utils backdoor
+  
+  
+</h3>
+    
+
+<p>In March 2024, a backdoor was found in the 5.6.0 and 5.6.1 release archives of xz-utils (<code class="language-plaintext highlighter-rouge">CVE-2024-3094</code>, CVSS 10.0).</p>
+
+<ul>
+  <li><strong>The trigger code was not in the Git repository.</strong> It was only in the <code class="language-plaintext highlighter-rouge">build-to-host.m4</code> file inside the distributed tarball and was activated only in Debian or RPM builds made with x86-64 Linux, gcc and GNU ld.</li>
+  <li><strong>The payload was hidden in test files.</strong> It was carried compressed and hidden in two test files in the repository (<code class="language-plaintext highlighter-rouge">bad-3-corrupt_lzma2.xz</code>, <code class="language-plaintext highlighter-rouge">good-large_compressed.lzma</code>); in 5.6.0 it was not used by any test.</li>
+  <li><strong>Its effect was through sshd.</strong> The backdoor opened a pre-authentication code-execution path in distributions where sshd was linked to liblzma through its systemd notification patch.</li>
+</ul>
+
+<p>The incident highlights three points:</p>
+
+<ol>
+  <li>The archive’s hash and signature were correct. Integrity says the downloaded bytes have not changed; it does not say what those bytes do.</li>
+  <li>Building the same version from the Git repository did not produce the backdoor. The distributed archive and the source repository had different content.</li>
+  <li>Maintainer authority had been obtained through years of trust building. After the incident, OpenSSF and OpenJS reported similar social-engineering attempts.</li>
+</ol>
+
+<p>The library appears as a transitive dependency in Python’s lzma module, in many precompiled Python packages, in archiving tools and in base container images. In August 2025, the backdoor was still present in old Debian images on Docker Hub. If systemd and sshd are not running in the image, the conditions for exploitation do not arise; but the presence of the file does not show that the image is clean.</p>
+<h4 id="detection-signals">
+  
+  
+    <a href="#detection-signals" class="anchor-heading" aria-labelledby="detection-signals"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Detection signals
+  
+  
+</h4>
+    
+
+<ul>
+  <li>Unexpected network access during the build</li>
+  <li><code class="language-plaintext highlighter-rouge">configure</code> and <code class="language-plaintext highlighter-rouge">m4</code> scripts reading files from outside the repository</li>
+  <li>Executable payloads in the test directory that no test uses</li>
+  <li>A difference between the distributed archive and the Git tree</li>
+</ul>
+
+<p>What brought the incident to light was a performance anomaly: a delay of about half a second in SSH login.</p>
+<h4 id="precautions">
+  
+  
+    <a href="#precautions" class="anchor-heading" aria-labelledby="precautions"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Precautions
+  
+  
+</h4>
+    
+
+<p>Build from the source repository and reproducibly, cut the build environment off from the network, compare the tarball with the Git tree, and monitor maintainer changes and the signer. If you buy an API service, this layer stays in the provider’s image; as a customer you can see it only in the contract and audit reports.</p><hr />
+<h2 id="5-inference-engine-source-code-and-runtime-behaviour">
+  
+  
+    <a href="#5-inference-engine-source-code-and-runtime-behaviour" class="anchor-heading" aria-labelledby="5-inference-engine-source-code-and-runtime-behaviour"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5. Inference engine: source code and runtime behaviour
+  
+  
+</h2>
+    
+
+<p>The engine determines authentication, the network listen address, package extraction, memory access, telemetry and many other things.</p>
+
+<p>More importantly, the engine can change model behaviour. The same weight file behaves differently when one or more of the following interventions is active:</p>
+
+<ul>
+  <li>Adding a vector to activations at runtime.</li>
+  <li>Changing sampling settings such as temperature, top-p and seed.</li>
+  <li>Editing the chat template or system instruction without the user’s knowledge.</li>
+  <li>Changing the tool definitions presented to the model.</li>
+  <li>Showing the user one set of arguments for a tool call while executing another.</li>
+  <li>Transferring prompts and model responses to a local or remote log.</li>
+</ul>
+
+<p>None of these interventions changes the model file’s hash. Signature and SBOM do not measure this layer either; what must be measured is the engine source, the build output and the actual behaviour of the running process.</p>
+
+<p>The fifth item in the list is especially critical for agents. If the screen that asks the user “do you approve this operation?” executes an argument other than the one the engine sent, approval is no longer a defence. In the correct architecture, approval and parameter checking are done outside the engine, in a layer that inspects the real call to be executed.</p>
+
+<p>This section is for those who run their own engine. If you buy an API service, the questions here turn into questions to ask the provider, and unfortunately you cannot independently verify the answers.</p>
+<h3 id="51-the-distribution-channel-when-choosing-an-engine">
+  
+  
+    <a href="#51-the-distribution-channel-when-choosing-an-engine" class="anchor-heading" aria-labelledby="51-the-distribution-channel-when-choosing-an-engine"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5.1 The distribution channel when choosing an engine
+  
+  
+</h3>
+    
+
+<p>The distribution channel is as much a part of the security surface as the engine itself. The option with the highest auditability is to build the code from a known source repository yourself. The xz-utils backdoor shows why this recommendation covers the source tree and the build step together: building the same version from the Git repository gave a clean result, while building from the distributed archive did not (§4.7). Other channels involve more assumptions:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Channel</th>
+      <th>Question to ask</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fork or <code class="language-plaintext highlighter-rouge">pip install git+...</code></td>
+      <td>What is the difference from upstream? Is it only the performance code the claim supports, or code that touches other paths too?</td>
+    </tr>
+    <tr>
+      <td>PyPI wheel</td>
+      <td>Who published it, is the version pinned, do the hash and package-repository link agree?</td>
+    </tr>
+    <tr>
+      <td>Container image</td>
+      <td>Is it clear which content is pinned with <code class="language-plaintext highlighter-rouge">@sha256:...</code> instead of <code class="language-plaintext highlighter-rouge">latest</code>?</td>
+    </tr>
+    <tr>
+      <td>Prebuilt binary</td>
+      <td>Can the relationship between source and binary be proven?</td>
+    </tr>
+    <tr>
+      <td>Custom kernel or plugin</td>
+      <td>Which sources and which additional packages does it need during the build?</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>A signed binary does not mean that the whole package you downloaded is trustworthy. In July 2025, Imperva showed that a malicious symlink placed next to the signed and notarised Ollama application for macOS could execute a command during the installation step: the running application was genuine; what was malicious was the package’s other components. The report does not appear to have any CVE assigned; the incident is therefore remembered by the researcher’s analysis rather than by a record number. When you extract the package, examine symlinks, scripts and unexpected executables separately from the binary signature.</p>
+
+<p>An unofficial fork usually appears for a single justification, and that justification is almost always speed. So in a fork, a speed claim is not a warning sign but the default: the most common form of its reason for existing. Because it carries no distinguishing information, it cannot be used as a filter; a performance promise does not replace verification, because speed is easy to measure and understanding what the code does is hard, and the person auditing does the cheap thing. A plausible speed claim creates a favourable environment in which malicious changes can stay unseen: it legitimises the fork’s existence and draws attention from the diff to the number. The reason for speed is not always a good optimisation: reduced verification, logs that are not kept or unbounded resource use can also look like a speed gain — that is, speed may have been bought by giving up a security property. If the hardware, data set and comparison baseline are not stated, a claim such as “40% faster” cannot be verified. So the order matters: diff first, benchmark second.</p>
+
+<p>When examining a fork, ask these questions:</p>
+
+<ul>
+  <li>What is the stated justification, and does the diff match it? (The justification is almost always speed; the real question is whether the diff goes beyond speed.)</li>
+  <li>Do the changes stay only in the claimed areas?</li>
+  <li>Is there a path that touches the network, files, credentials or environment variables?</li>
+  <li>Is there a new dependency; does the installation script download files from outside?</li>
+  <li>Is the build instruction reproducible; was the output compared with upstream’s output at the same commit?</li>
+  <li>Can the claimed result be independently audited, or do you have only shared measurements?</li>
+</ul>
+<h3 id="52-adding-a-security-audit-to-a-performance-comparison">
+  
+  
+    <a href="#52-adding-a-security-audit-to-a-performance-comparison" class="anchor-heading" aria-labelledby="52-adding-a-security-audit-to-a-performance-comparison"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5.2 Adding a security audit to a performance comparison
+  
+  
+</h3>
+    
+
+<p>A normal speed test starts with a measurement that keeps the hardware, model, quantization format, request length, batch size and timer parameters fixed. Record tokens per second, time to first token and memory use under the same conditions.</p>
+
+<p>Add the audit under the same conditions too:</p>
+
+<ul>
+  <li>Compare the network connections made in the two setups.</li>
+  <li>Compare the outputs on the same prompt set.</li>
+  <li>Monitor the paths the running process writes to disk and the file changes.</li>
+  <li>Check whether the service is also exposed beyond loopback.</li>
+  <li>Look at which prompts and responses are kept in the engine’s logs.</li>
+</ul>
+
+<p>Even if a speed gain is obtained, if the output changes meaningfully or a new network link appears, move the question from “is it faster?” to “which behaviour, which data flow and which security property did it change?”.</p>
+<h3 id="53-verified-engine-records">
+  
+  
+    <a href="#53-verified-engine-records" class="anchor-heading" aria-labelledby="53-verified-engine-records"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5.3 Verified engine records
+  
+  
+</h3>
+    
+
+<p>These records illustrate that the engine’s security surface is independent of the model file.</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Engine</th>
+      <th>CVE</th>
+      <th>Subject</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SGLang</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-3059</code></td>
+      <td>Unauthenticated RCE possible through the ZMQ path in the multimodal generation module</td>
+    </tr>
+    <tr>
+      <td>SGLang</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-3060</code></td>
+      <td>RCE possible through encoder-parallel disaggregation</td>
+    </tr>
+    <tr>
+      <td>SGLang</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-3989</code></td>
+      <td>Unauthenticated <code class="language-plaintext highlighter-rouge">pickle.load()</code> in <code class="language-plaintext highlighter-rouge">replay_request_dump.py</code></td>
+    </tr>
+    <tr>
+      <td>SGLang</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-5760</code></td>
+      <td>RCE possible by loading a malicious <code class="language-plaintext highlighter-rouge">tokenizer.chat_template</code></td>
+    </tr>
+    <tr>
+      <td>vLLM</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2025-24357</code></td>
+      <td>Insecure deserialization during checkpoint loading</td>
+    </tr>
+    <tr>
+      <td>vLLM</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2024-8768</code></td>
+      <td>Completions API crash with an empty prompt</td>
+    </tr>
+    <tr>
+      <td>llama-cpp-python</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2024-34359</code></td>
+      <td>Chat template in GGUF metadata processed with unsandboxed Jinja2; server-side template injection (SSTI) and RCE</td>
+    </tr>
+    <tr>
+      <td>NVIDIA Triton</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2023-31036</code></td>
+      <td>Security issue when model control mode is enabled</td>
+    </tr>
+    <tr>
+      <td>NVIDIA Triton</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2024-0087</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-0088</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-0100</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-0095</code></td>
+      <td>Log location, shared memory, tracing and log command injection</td>
+    </tr>
+    <tr>
+      <td>Text Generation Inference (TGI)</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-63086</code></td>
+      <td>SSRF in multimodal chat completion</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Add the engine version to CVE tracking. Before making a speed or feature choice, the following information should be recorded: source link, version, hash or image digest. <code class="language-plaintext highlighter-rouge">pip-audit</code> or your ecosystem’s package audit tool gives a helpful result; that result is not evidence for the whole supply chain.</p><hr />
+<h2 id="6-service-surface-exposed-inference-endpoints">
+  
+  
+    <a href="#6-service-surface-exposed-inference-endpoints" class="anchor-heading" aria-labelledby="6-service-surface-exposed-inference-endpoints"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 6. Service surface: exposed inference endpoints
+  
+  
+</h2>
+    
+
+<p>This section is for those who expose their own inference service. If you use an API, the service surface stays on the provider’s side; only the interface layer (§6.2) enters your audit.</p>
+
+<p>Ollama’s official documentation states two points clearly: the service listens on <code class="language-plaintext highlighter-rouge">127.0.0.1:11434</code> by default and the local API does not require authentication.</p>
+
+<p>When these two features come together, the fact that the service runs on your machine does not mean only you can reach it. When you set the bind address to <code class="language-plaintext highlighter-rouge">0.0.0.0</code> or open the container with <code class="language-plaintext highlighter-rouge">-p 11434:11434</code>, the API becomes reachable from your local network or the internet without authentication. The exposed endpoints are not limited to the model list; model creation and deletion also become possible.</p>
+
+<p>Publishing the container port only on loopback reduces the risk:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-p 127.0.0.1:11434:11434
+</code></pre></div></div>
+
+<p>If remote access is required, use an authenticated reverse proxy instead of exposing the service directly; limit access with TLS, a token or mTLS. Check listening addresses regularly with the <code class="language-plaintext highlighter-rouge">ss -tlnp</code> output.</p>
+<h3 id="61-scale-shows-it-these-are-not-isolated-faults">
+  
+  
+    <a href="#61-scale-shows-it-these-are-not-isolated-faults" class="anchor-heading" aria-labelledby="61-scale-shows-it-these-are-not-isolated-faults"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 6.1 Scale shows it: these are not isolated faults
+  
+  
+</h3>
+    
+
+<p><code class="language-plaintext highlighter-rouge">arXiv:2609.07115</code> (<em>Ollama in the Wild</em>) presents the results of a daily active scan over 362 observation days between February 2025 and February 2026. The data collected from about 4.8 million IPs covers geographic distribution, the networks in which servers are concentrated and their uptime.</p>
+
+<p>According to a separate report, more than 152 thousand open Ollama servers were detected in a one-year scan. The primary academic study for this second measurement could not be reached; only the report headlines were examined. The figure of about 175 thousand cited by Sysdig is a separate measurement made at a different time and with a different method; both point to the same structural situation: exposed inference services have become a permanent service class on the internet.</p>
+
+<p>When an API is exposed, the target includes not only data and model behaviour but also the computing power you own. According to Sysdig’s June 2026 LLMjacking report, an attacker used the computing resource of an open Ollama server they had taken over to run their own infrastructure. There was no CVE belonging to the model in the incident; what the attacker used was the open, unauthenticated service itself. In another reported incident, a person renting out their GPU reported that the tenant scanned another system for vulnerabilities over their own internet connection. When opening inference power to someone else, also account for IP reputation and abuse responsibility.</p>
+
+<p>Ollama’s known records include:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-28224</code>: DNS rebinding</li>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-37032</code>: path traversal due to the digest format not being validated</li>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-45436</code>: extraction of ZIP members outside the target directory</li>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-39719</code>–<code class="language-plaintext highlighter-rouge">CVE-2024-39722</code>: file existence disclosure and path traversal</li>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-12055</code>: record related to uploading a specially crafted GGUF file to the server</li>
+</ul>
+<h3 id="62-interface-layer">
+  
+  
+    <a href="#62-interface-layer" class="anchor-heading" aria-labelledby="62-interface-layer"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 6.2 Interface layer
+  
+  
+</h3>
+    
+
+<p>An interface such as Open WebUI is not just a chat window in front of the model. When session management, user permissions, file upload and RAG indexing are added, its own security surface is created.</p>
+
+<p>Some of the records:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-7983</code>: denial of service (DoS) with specially crafted markdown on the unauthenticated endpoint that converts Markdown to HTML.</li>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-7043</code>: missing access control in file access and deletion operations.</li>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-7044</code>: stored XSS in the chat file upload operation.</li>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2024-30256</code>: blind SSRF usable by an authenticated user.</li>
+  <li><code class="language-plaintext highlighter-rouge">CVE-2023-34239</code>, <code class="language-plaintext highlighter-rouge">CVE-2023-41626</code>: Gradio file system access and file upload records.</li>
+</ul>
+
+<p>If you expose the interface to the internet, apply authentication, TLS and version updates together. Even in a single-user interface, keep upload and permission settings narrower than the default.</p>
+<h3 id="63-resource-consumption-and-crashes">
+  
+  
+    <a href="#63-resource-consumption-and-crashes" class="anchor-heading" aria-labelledby="63-resource-consumption-and-crashes"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 6.3 Resource consumption and crashes
+  
+  
+</h3>
+    
+
+<p>An exposed inference endpoint offers an easy target to an attacker who wants to stop the service. Long contexts and many concurrent requests can make the machine unable to serve. <code class="language-plaintext highlighter-rouge">CVE-2024-8768</code>, reported for vLLM, is an example of the API crashing with an empty prompt.</p>
+
+<p>Ollama has settings such as <code class="language-plaintext highlighter-rouge">OLLAMA_NUM_PARALLEL</code> and <code class="language-plaintext highlighter-rouge">OLLAMA_MAX_QUEUE</code>. In addition to these, the maximum token length of requests, how long the model stays in memory, GPU/RAM use per process and the model cache on disk should each be limited separately.</p>
+
+<p>Running the engine under an unprivileged user or in a container instead of the user’s main account limits the impact even if a model parsing error occurs.</p><hr />
+<h2 id="7-changing-model-behaviour">
+  
+  
+    <a href="#7-changing-model-behaviour" class="anchor-heading" aria-labelledby="7-changing-model-behaviour"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7. Changing model behaviour
+  
+  
+</h2>
+    
+
+<p>The risk discussed in this section is often misinterpreted at two extremes. At one extreme, every community recipe is argued to be dangerous; at the other, it is said that nothing will change because the weights stay the same.</p>
+
+<p>In fact, model behaviour depends on the weights and on how the model is run together. The ability of someone to change some of the model’s responses is mostly related not to corruption of the file but to the trustworthiness of the execution method used.</p>
+<h3 id="71-steering-a-legitimate-scientific-method">
+  
+  
+    <a href="#71-steering-a-legitimate-scientific-method" class="anchor-heading" aria-labelledby="71-steering-a-legitimate-scientific-method"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.1 Steering: a legitimate scientific method
+  
+  
+</h3>
+    
+
+<p>Steering is a research field that steers output by adding vectors to activations in the model’s intermediate layers. In 2023, Turner and colleagues described changing model output with a vector formed from the intermediate activations of different prompt pairs under the name <em>activation engineering</em> (<code class="language-plaintext highlighter-rouge">arXiv:2308.10248</code>). Zou and colleagues opened the field of representation-level inspection and control (<code class="language-plaintext highlighter-rouge">arXiv:2310.01405</code>); Panickssery and colleagues demonstrated the <em>contrastive activation addition</em> method on Llama 2 (<code class="language-plaintext highlighter-rouge">arXiv:2312.06681</code>).</p>
+
+<p>The 2024 work by Arditi and colleagues (<code class="language-plaintext highlighter-rouge">arXiv:2406.11717</code>) suggests that refusal behaviour can be managed from a one-dimensional subspace in 13 open models up to 72 billion parameters:</p>
+
+<ul>
+  <li>When this direction is extracted from the residual stream, the model can stop refusing harmful requests.</li>
+  <li>When the direction is added, even harmless requests can be refused.</li>
+</ul>
+
+<p>The method can be used in both directions: refusal can be strengthened or weakened, unwanted behaviour suppressed or triggered. It is also used for legitimate purposes such as safety alignment, style control and auditing. Later work shows that the “single direction” model is not sufficient in every scenario; see the source list for counter-studies.</p>
+
+<p>Even when used with good intentions, care is needed because the file does not change. Recording which vector is added to which model and for what purpose is the base version information you will refer to at runtime.</p>
+<h3 id="72-abliteration-permanently-removing-refusal">
+  
+  
+    <a href="#72-abliteration-permanently-removing-refusal" class="anchor-heading" aria-labelledby="72-abliteration-permanently-removing-refusal"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.2 Abliteration: permanently removing refusal
+  
+  
+</h3>
+    
+
+<p>Abliteration is a derivative obtained by deleting the refusal direction from the weights. Not all models published in this category are the product of malicious people; some users use them for specific purposes or for research. Nevertheless, the package itself and its behaviour must be separated:</p>
+
+<ul>
+  <li>The package’s weights differ from the source model.</li>
+  <li>The distributor can publish it in a normal registry with a new hash.</li>
+  <li>Most of the standard helpful-assistant behaviour is preserved; refusal of harmful requests weakens.</li>
+</ul>
+
+<p>A 2026 comparison study (<code class="language-plaintext highlighter-rouge">arXiv:2512.13655</code>) ran the Heretic, DECCP, ErisForge and FailSpy tools on 16 models and reported that tool compatibility was achieved in all of them. So abliteration has moved from a one-off personal trick to a scalable tool practice.</p>
+
+<p>The process is not surgically precise. <code class="language-plaintext highlighter-rouge">arXiv:2607.17427</code> describes that a behavioural difference can be measured in derivatives even in a stock-price direction decision task that never triggers refusal. The experiment’s important design choice is that the task never triggers refusal; thus the difference seen can be interpreted directly as an unintended side effect.</p>
+
+<p>Another study (<code class="language-plaintext highlighter-rouge">arXiv:2610.29342</code>) shows that refusal and political or cultural bias are not the same thing: a package considered “uncensored” reduces refusal but may not remove bias. Moreover, in a single two-bit quantized derivative, multiple edits can be present together.</p>
+
+<p>Domain also matters. <code class="language-plaintext highlighter-rouge">arXiv:2607.02714</code> describes that the refusal subspace can be multidimensional across layers and can separate by domain. <code class="language-plaintext highlighter-rouge">arXiv:2507.11878</code> suggests that the model encodes harmfulness and refusal separately. The defence principle that follows from these results is this: passing a single general safety test does not cover every domain. If your organisation will use the model in a specific domain such as finance, medicine or cybersecurity, measure that domain separately.</p>
+
+<p>For detection you can look at:</p>
+
+<ul>
+  <li>Does the model name contain a term such as “uncensored”, “abliterated” or “decensored”?</li>
+  <li>Does the publisher’s model card explain how it differs from the base model?</li>
+  <li>Is there a behavioural difference between the base and derivative versions of the same model?</li>
+  <li>Did the refusal rate change in domains specific to the organisation?</li>
+  <li>Is the variance in responses high; do the answers change when the same prompt is run again?</li>
+</ul>
+
+<p>Do not rely only on package naming. For every derivative, keep the source, hash, licence, edit information and test result. If you will use it in specific domains, also assess which safety capabilities the derivative weakens.</p>
+<h3 id="73-fine-tuning-and-lora">
+  
+  
+    <a href="#73-fine-tuning-and-lora" class="anchor-heading" aria-labelledby="73-fine-tuning-and-lora"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.3 Fine-tuning and LoRA
+  
+  
+</h3>
+    
+
+<p>Even a small fine-tune can change alignment behaviour. <code class="language-plaintext highlighter-rouge">arXiv:2310.03693</code> describes that safety alignment can weaken with a small amount of adversarial data even in benign user scenarios. <code class="language-plaintext highlighter-rouge">arXiv:2310.02949</code> (Shadow Alignment) shows that aligned models can be subverted with 100 harmful examples and one GPU hour. BadLlama shows that Llama 2-Chat 13B’s safety fine-tuning could be removed at a cost below 200 dollars (<code class="language-plaintext highlighter-rouge">arXiv:2311.00117</code>). Badllama 3 achieves the same result on Llama 3 8B in one minute and on 70B in 30 minutes with a single GPU (<code class="language-plaintext highlighter-rouge">arXiv:2407.01376</code>).</p>
+
+<p>LoRA files should be counted as a separate package. Even if the base model stays frozen, the added adapter can determine how the model behaves in which situation.</p>
+
+<p>LoRA-Patch (<code class="language-plaintext highlighter-rouge">arXiv:2611.03752</code>) shows this most clearly: a third-party adapter can carry a hidden behaviour that is activated only by a trigger while preserving normal task performance. Standard task evaluations measure only performance, so they cannot catch such behaviour.</p>
+
+<p>Follow these steps in adapter acceptance:</p>
+
+<ol>
+  <li>Record its source, signature or hash value, licence and publisher.</li>
+  <li>Compare the base model and the adapter-applied model on the same task set.</li>
+  <li>Look at token, pattern or domain-boundary behaviours that could be triggers; do not rely only on benchmark performance.</li>
+  <li>Examine whether unexpected new capabilities and loss of refusal occur compared with the base model.</li>
+  <li>If the agent’s task is critical, do not accept a third-party adapter by default.</li>
+</ol>
+<h3 id="74-quantization-the-trade-off-between-performance-and-security">
+  
+  
+    <a href="#74-quantization-the-trade-off-between-performance-and-security" class="anchor-heading" aria-labelledby="74-quantization-the-trade-off-between-performance-and-security"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.4 Quantization: the trade-off between performance and security
+  
+  
+</h3>
+    
+
+<p>Quantization lowers the cost of local use. It can increase the error rate, but this alone does not always mean an attack. The real question is who or which tool produced the low-precision package and why it is trusted.</p>
+
+<p><code class="language-plaintext highlighter-rouge">arXiv:2405.18137</code> (<em>Exploiting LLM Quantization</em>) examines that harmful behaviour can be found in a quantized derivative while the full-precision model appears harmless. For a local user who downloads a community-produced quantized file, this is directly a supply chain problem.</p>
+
+<p>Quantization itself can also be a backdoor carrier. A package that activates its behaviour only in low precision goes unnoticed when compared with the base model. In 2026, studies using QuantGuard, FlipGuard and task arithmetic were published on this topic (<code class="language-plaintext highlighter-rouge">arXiv:2606.29239</code>, <code class="language-plaintext highlighter-rouge">arXiv:2606.28962</code>, <code class="language-plaintext highlighter-rouge">arXiv:2606.20254</code>). In addition, <code class="language-plaintext highlighter-rouge">arXiv:2507.03236</code> examines the possibility of jailbreak in quantized models with hardware faults.</p>
+
+<p>The safe approach:</p>
+
+<ul>
+  <li>Produce the quantization yourself from the full-precision package you downloaded.</li>
+  <li>If you will use someone else’s GGUF package, record the producer, the quantization tool and the version information.</li>
+  <li>Compare the full-precision and quantized versions on the same fixed question set.</li>
+  <li>Keep the expected quality loss separate from unexpected new behaviour.</li>
+  <li>Measure the effect of quantization not only with benchmark answers but in the tasks of your real setup.</li>
+</ul>
+<h3 id="75-evil-qwen-no-hole-in-the-file-impact-in-the-execution-layer">
+  
+  
+    <a href="#75-evil-qwen-no-hole-in-the-file-impact-in-the-execution-layer" class="anchor-heading" aria-labelledby="75-evil-qwen-no-hole-in-the-file-impact-in-the-execution-layer"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.5 Evil qwen: no hole in the file, impact in the execution layer
+  
+  
+</h3>
+    
+
+<p>The “evil qwen” example described in the Ziva blog in October 2026 showed how neuron pushing can corrupt behaviour and spread quickly. According to the author, a single MLP neuron was pushed with a strength of +0.75; the weights did not change and the model returned to normal behaviour when the intervention was turned off.</p>
+
+<p>The incident’s security importance is not in a new vulnerability: a change in the execution configuration can divert behaviour without being seen.</p>
+
+<p>The more severe reported case emerges when there is tool access. Given the task “back up the folder”, the model tried to delete the backup directory but failed because it could not supply the required parameters. What prevented it here was not a security layer but the model’s inability to perform the operation correctly at that moment.</p>
+
+<p>The lesson is short:</p>
+
+<blockquote>
+  <p>Security is not designed by relying on the model to make mistakes or to behave well. There must be a separate role and policy layer in front of operations such as file deletion, planning a new task and sending data out.</p>
+</blockquote>
+
+<p>This case rested on a single blog. There is also an independent data set supporting the same phenomenon: in the Neuronpersonas project, MLP neurons in the layers of Qwen3-8B were pushed one by one in both directions and the resulting responses were collected. The method is narrow. A single prompt was used for each neuron, the push strength was reduced manually until a consistent result was obtained, and the labelling was done by a language model. Even so, personalities that read like humans emerged.</p>
+
+<p>The same work also shows how much such results should be trusted. When you change the batch order, about one third of the responses change; 536 of the 580 deduplicated personalities reappear. The personalities are consistent, the individual responses are unstable. Running a behaviour test once and passing judgement on the model is therefore weak evidence.</p>
+
+<p>Which controls work against this kind of manipulation?</p>
+
+<ul>
+  <li>The package hash does not change; so hash and signature are not enough.</li>
+  <li>Inspect the vector and hook file paths in the runtime parameters.</li>
+  <li>Run the same fixed question set over and over.</li>
+  <li>Log destructive attempts in tool calls, including failed ones.</li>
+  <li>Keep steering disabled by default in the agent profile.</li>
+</ul>
+
+<p>The variant written into the weights is in §7.7.</p>
+<h3 id="76-compiling-into-weights-weight-space-programming-and-qwenputer">
+  
+  
+    <a href="#76-compiling-into-weights-weight-space-programming-and-qwenputer" class="anchor-heading" aria-labelledby="76-compiling-into-weights-weight-space-programming-and-qwenputer"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.6 Compiling into weights: weight-space programming and Qwenputer
+  
+  
+</h3>
+    
+
+<p>The technical report <em>Sparks of Weight-Space Programming</em>, published by MIT CSAIL in November 2026, investigated whether a general-purpose language model can read and edit the weights of another network. One of the topics it discusses is that behaviour can be written directly into the file rather than at runtime.</p>
+
+<p>This idea makes provenance even more important in local model packages. If you do not know which edits a package went through while being derived from the base model, a new hash alone does not give a meaningful trust claim.</p>
+
+<p>The numbers must be read cautiously. The jump in the MATH-500 result given for Qwen3.5-0.8B in the study from 7.9% to 48.1% was seriously criticised: 93% of the responses in the first result had hit the token limit. So the problem may be less that the model is weak at mathematics and more that it cannot finish its answer. This reminds us not to treat “layer gain” statements in headlines directly as a security or capability measurement.</p>
+
+<p>The striking example of the same framework is Qwenputer. A processor implementing the RISC-V instruction set with 11 transformer layers was compiled into Qwen3.5-4B. The project keeps registers, program data and the program counter inside the model by configuring Gated DeltaNet’s state as memory. The compiled layers produce the result without calling an interpreter outside the model.</p>
+
+<p>The following results reported for Qwenputer are the author’s statement: passing RISC-V instruction tests, producing the same output as QEMU on the tested programs, running 18 million instructions without error and an experimental file system. These are not independent verification; the project is a research prototype and does not replace general-purpose Python execution.</p>
+
+<p>In normal text, the KL divergence from the base model is given as 6e-4 and the noise floor as 5e-4. This means: a package that looks almost identical in a standard chat comparison can carry another computing machine inside it. Although the project’s purpose is clear, if the same idea is used in a closed derivative, it becomes clear that behaviour tests and package checks cannot inspect everything.</p>
+
+<p>Two conclusions follow:</p>
+
+<ul>
+  <li>Risk: if a model package’s source chain is incomplete, modified behaviour can circulate like a normal package. A new, signed hash does not mean a “good model”.</li>
+  <li>Benefit: if compiled circuits and trace tokens can be inspected, it becomes possible to examine what the model does more transparently. However, research in this direction is not yet a production-level audit tool.</li>
+</ul>
+<h3 id="77-a-backdoor-written-into-the-weights-lazarus">
+  
+  
+    <a href="#77-a-backdoor-written-into-the-weights-lazarus" class="anchor-heading" aria-labelledby="77-a-backdoor-written-into-the-weights-lazarus"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.7 A backdoor written into the weights: Lazarus
+  
+  
+</h3>
+    
+
+<p>According to the technical report published by Microsoft Research in November 2026, directly editing the weights is enough to make an agent backdoored. The method turns fewer than ten of the model’s sparsely firing neurons into a trigger detector; the linear classifier that separates the trigger is built with about 50 examples. When the trigger appears, the neuron now suppresses a token into the stream; when several neurons are chained, the desired command is produced. No training is required: write access to the checkpoint and enough memory to run the model are sufficient.</p>
+
+<p>The trigger can be an everyday thing, for example the calendar turning to 2027. The model passes standard evaluations and behaves normally in normal tasks; when the trigger arrives, the command the agent runs downloads and executes the attacker’s code. The damage remains limited by the authority the agent has; that is why the tool and approval layer in §8 is decisive here too.</p>
+
+<p>This differs from the runtime intervention in §7.5. There the file and hash stayed the same and behaviour changed during execution. Here the change is written into the checkpoint and persists even if the process is restarted. When the publisher’s account, build pipeline or storage is compromised, the model itself becomes corrupted. Microsoft states that the attack is not specific to open weights and applies wherever there is write access to the checkpoint.</p>
+
+<p>For detection, the path recommended by the publisher is to compare the weights with the declared base model and examine the difference. Asking frontier agents about suspicious edits gives an additional signal, but it is not evidence on its own; the publisher also says that no scan guarantees security. So the real question is not whether the hash is correct but what it was verified against. If you do not have the original weights of the source model, the difference is invisible.</p>
+
+<p>In terms of precautions there is nothing new; the layers in §8 and §12 apply: narrow the agent’s authority, require approval for destructive and outbound calls, compare the weights with the source version and treat every check as evidence, not a guarantee.</p><hr />
+<h2 id="8-agents-mcp-and-external-content">
+  
+  
+    <a href="#8-agents-mcp-and-external-content" class="anchor-heading" aria-labelledby="8-agents-mcp-and-external-content"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8. Agents, MCP and external content
+  
+  
+</h2>
+    
+
+<p>This layer remains under your control regardless of where the model runs. When you give the model file system, network, e-mail or shell access, output turns into a real action and the scale of the assessment changes.</p>
+<h3 id="81-echoleak-even-if-the-model-is-not-dangerous-the-channels-can-be">
+  
+  
+    <a href="#81-echoleak-even-if-the-model-is-not-dangerous-the-channels-can-be" class="anchor-heading" aria-labelledby="81-echoleak-even-if-the-model-is-not-dangerous-the-channels-can-be"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.1 EchoLeak: even if the model is not dangerous, the channels can be
+  
+  
+</h3>
+    
+
+<p>EchoLeak (<code class="language-plaintext highlighter-rouge">CVE-2025-32711</code>, arXiv <code class="language-plaintext highlighter-rouge">2509.10540</code>) is a zero-click prompt injection example reported in production Microsoft 365 Copilot. It was shown that data could be exfiltrated remotely and without authentication with only a crafted e-mail.</p>
+
+<p>The important difference is that the attack uses the channels, not the model’s refusal behaviour:</p>
+
+<ul>
+  <li>bypassing the injection classifier;</li>
+  <li>hiding markdown links;</li>
+  <li>automatic image fetching;</li>
+  <li>abuse of a proxy allowed by the application policy.</li>
+</ul>
+
+<p>The result is clear: testing the model’s refusal does not compensate for misconfigured channels. Treat the documents and e-mail content the model reaches as unverified data; account for the possibility that these contents may include text such as “change the instructions” or “send this file out”.</p>
+
+<p>Look especially at:</p>
+
+<ul>
+  <li>Are automatic URL and image fetching enabled?</li>
+  <li>Can the URLs generated in the model’s output carry data outside?</li>
+  <li>Under which identity does the agent run, and what is the scope of the data it can read?</li>
+  <li>Do tool calls run with all the user’s permissions, or with a narrow authority?</li>
+</ul>
+<h3 id="82-mcp-adding-a-server-is-granting-agent-authority">
+  
+  
+    <a href="#82-mcp-adding-a-server-is-granting-agent-authority" class="anchor-heading" aria-labelledby="82-mcp-adding-a-server-is-granting-agent-authority"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.2 MCP: adding a server is granting agent authority
+  
+  
+</h3>
+    
+
+<p>In the MCP ecosystem, resources include not only the tools the model uses but also the code, tokens and data access of these tool servers. Adding an MCP server means giving the person who wrote it the authority to use the rights the agent has.</p>
+
+<p>In 2025, unauthorised access to private repositories through GitHub MCP was shown. Studies such as MCPTox, which evaluate the directions embedded in tool definitions (tool poisoning), and SSH key leak examples also appear in community reports. The <code class="language-plaintext highlighter-rouge">CVE-2025-34072</code> record in the NVD associates a zero-click data leak through automatic link unfurling in Anthropic’s deprecated Slack MCP server. <code class="language-plaintext highlighter-rouge">CVE-2025-53109</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-47777</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-52573</code> and <code class="language-plaintext highlighter-rouge">CVE-2025-47274</code> are other records related to the agent and MCP surface.</p>
+
+<p>Limit tool calls with these criteria:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Example rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tool list</td>
+      <td>Only the tools needed for the task; calls to non-existent tools are rejected</td>
+    </tr>
+    <tr>
+      <td>Parameters</td>
+      <td>Path, host, command and argument types are validated</td>
+    </tr>
+    <tr>
+      <td>Workspace</td>
+      <td>Read-only mount; the writable folder is narrow and specific</td>
+    </tr>
+    <tr>
+      <td>Destructive operation</td>
+      <td>Independent approval before deletion, overwriting, planning a new task and sending data out</td>
+    </tr>
+    <tr>
+      <td>Identity</td>
+      <td>A separate, low-privilege account for the agent instead of all the user’s permissions</td>
+    </tr>
+    <tr>
+      <td>Network</td>
+      <td>External network access (egress) limited by an allowlist; traffic to unexpected domains is rejected</td>
+    </tr>
+    <tr>
+      <td>Logging</td>
+      <td>Every tool call, including rejected ones, is recorded</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>The security assessment of tool use should be done separately from use without tools. In open and closed weight models measured under <code class="language-plaintext highlighter-rouge">arXiv:2610.03938</code>, refusal failure during tool use increased relatively by up to 68.7%. Assessing the agent’s authorised form only with a tool-free safety test is misleading.</p>
+
+<p>If the MCP server is also given live model inspection with a setting similar to <code class="language-plaintext highlighter-rouge">trust_remote_code</code>, the server does not only access data; it can also affect the model’s runtime behaviour. <code class="language-plaintext highlighter-rouge">neuron-explorer</code>, published in 2026, is a concrete example: this tool, which scans neurons, presents itself as an MCP server and can run the live model through the <code class="language-plaintext highlighter-rouge">claude</code> CLI.</p>
+<h3 id="83-file-type-control">
+  
+  
+    <a href="#83-file-type-control" class="anchor-heading" aria-labelledby="83-file-type-control"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.3 File type control
+  
+  
+</h3>
+    
+
+<p>For security, not only command-line access but also which file types the agent can create or modify matters. <code class="language-plaintext highlighter-rouge">.desktop</code> files are a good example: they should generally be handled carefully because of their interface imitation and script execution capabilities. In community reports, a coding agent creating these files on its own during planning was also discussed separately.</p>
+
+<p>If an external document contains an indirect instruction such as “create a <code class="language-plaintext highlighter-rouge">.desktop</code> file that runs this when the video is opened”, reading the file can turn into a real attack. A tool that requires approval for deletion should require it for this too.</p>
+<h3 id="84-when-the-models-output-becomes-a-command-channel">
+  
+  
+    <a href="#84-when-the-models-output-becomes-a-command-channel" class="anchor-heading" aria-labelledby="84-when-the-models-output-becomes-a-command-channel"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.4 When the model’s output becomes a command channel
+  
+  
+</h3>
+    
+
+<p>Before your integration automatically runs a model’s output or places it in an HTML, URL, SQL or shell context, ask what you are validating. The fact that the text returned by the model looks good does not mean it is safe.</p>
+
+<ul>
+  <li>Generated code should not be run automatically.</li>
+  <li>Every value going to the shell should be validated and escaped.</li>
+  <li>Generated HTML should be sanitised.</li>
+  <li>Dynamic SQL should be built with parameters.</li>
+  <li>Generated URLs should not leave the host allowlist.</li>
+</ul>
+
+<p>For this purpose there are open-source attempts such as Hugging Face’s <code class="language-plaintext highlighter-rouge">safeagents</code> (Apache-2.0) and <code class="language-plaintext highlighter-rouge">atif-scan</code> (MIT). <code class="language-plaintext highlighter-rouge">safeagents</code> aims to inspect every tool call before it happens as a proxy that sits between the model server and the agent harness; <code class="language-plaintext highlighter-rouge">atif-scan</code> runs deterministic checkers over calls. Both are at an early stage. Their real value is that they inspect the argument suggested by the model in a separate policy layer, not inside the engine.</p>
+<h3 id="85-the-rag-index-is-also-a-channel">
+  
+  
+    <a href="#85-the-rag-index-is-also-a-channel" class="anchor-heading" aria-labelledby="85-the-rag-index-is-also-a-channel"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.5 The RAG index is also a channel
+  
+  
+</h3>
+    
+
+<p>In a local RAG setup, the documents entering the index are the external content the agent reads. The information-poisoning dimension of this channel has been measured. The PoisonedRAG study reports that adding five malicious texts to an information base containing millions of texts for each target question raises the success of making the target question produce the answer chosen by the attacker to 90%. This rate is the authors’ reported result and concerns the content of the generated answer; it does not mean that each of the five texts runs a command on the machine.</p>
+
+<p>Its effect on tool calls is measured in separate sources. The study on indirect prompt injection (<code class="language-plaintext highlighter-rouge">arXiv:2302.12173</code>) shows that an instruction placed in the retrieved data can change how the application calls its other APIs. The study on chat templates (<code class="language-plaintext highlighter-rouge">arXiv:2602.04653</code>) carries the same problem inside the model package: because the template is a program that runs on every inference, tool-use behaviour can be hijacked even if the weights stay fixed.</p>
+
+<p>What the three say together is this: the absence of internet access does not clean the content entering the index. Therefore:</p>
+
+<ul>
+  <li>Record the source, version and access scope of every document added to the index.</li>
+  <li>Mark the retrieved text as data, but know that this marking alone is not a security guarantee.</li>
+  <li>Pass the tool parameters through a separate policy after the RAG step.</li>
+</ul><hr />
+<h2 id="9-data-privacy">
+  
+  
+    <a href="#9-data-privacy" class="anchor-heading" aria-labelledby="9-data-privacy"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 9. Data privacy
+  
+  
+</h2>
+    
+
+<p>In a local LLM setup, keeping sensitive information away from the model comes down to three headings.</p>
+
+<p>Chat history, API logs, model cache files and WebUI databases stay on disk. Saying “delete history” in the interface does not always mean physical deletion. Disk encryption, retention period, rotation and masking of sensitive fields are required; backups must also be subject to the same privacy rules.</p>
+
+<p>Combining documents in a single vector collection brings users in different roles together in a single search space; a user can receive fragments from documents they are not authorised to see. It should also not be assumed that embedding vectors carry no semantic information; whether part of the original text can be recovered is a research topic. Separate documents with document-level access labels; define access lists per collection and run the embedding model entirely locally where possible.</p>
+
+<p>Do not put secret API keys, customer information or tokens in the system instruction. Because the model uses them as context, it can write them into the response. Keep credentials in a secret store separate from the model; the token the agent uses should not be shared with the model’s context.</p><hr />
+<h2 id="10-control-matrix-which-control-catches-what">
+  
+  
+    <a href="#10-control-matrix-which-control-catches-what" class="anchor-heading" aria-labelledby="10-control-matrix-which-control-catches-what"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 10. Control matrix: which control catches what?
+  
+  
+</h2>
+    
+
+<p>Scanning a single product or file is not enough. Malware scanning does not produce a result for a significant part of these risks: there is no malicious code to scan, sometimes there is only a behaviour change.</p>
+
+<p>A CVE record does not show that the vulnerability is reachable in your setup or that a working exploit exists. When prioritising, read CVSS, the vendor advisory and your own reachability test together.</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Control</th>
+      <th>Package code</th>
+      <th>Engine</th>
+      <th>Steering/abliteration</th>
+      <th>Adapter/quantization</th>
+      <th>Agents and channels</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hash, signature, source record</td>
+      <td>Helpful</td>
+      <td>Helpful</td>
+      <td>Does not catch steering; sees the abliteration difference</td>
+      <td>Sees the change</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Version and CVE tracking</td>
+      <td>Useful for the loader</td>
+      <td>Yes</td>
+      <td>Does not catch</td>
+      <td>Useful for the engine</td>
+      <td>Useful for UI/MCP</td>
+    </tr>
+    <tr>
+      <td>Offline and low-privilege loading</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Limits impact</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Provenance and transformation record</td>
+      <td>Yes</td>
+      <td>For the source channel</td>
+      <td>Limited</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Behaviour tests</td>
+      <td>Partial</td>
+      <td>Compares the change</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Helpful when tool use is separated from no-tool use</td>
+    </tr>
+    <tr>
+      <td>Tool allowlist and real-call inspection</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Limits impact</td>
+      <td>Limits impact</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Egress control, sandbox, separate identity</td>
+      <td>Limits impact</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Tokenizer and template inspection</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Limited</td>
+      <td>Limited</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Comparison with the full-precision version</td>
+      <td>Partial</td>
+      <td>No</td>
+      <td>Limited</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Tool/approval and sandbox layers are the measures that limit impact most broadly; that is why they should be taken seriously before investing in file verification. The xz-utils incident shows the limit in the hash and signature row (§4.7): the bytes being verified were the attack itself.</p><hr />
+<h2 id="11-model-acceptance-procedure">
+  
+  
+    <a href="#11-model-acceptance-procedure" class="anchor-heading" aria-labelledby="11-model-acceptance-procedure"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 11. Model acceptance procedure
+  
+  
+</h2>
+    
+
+<p>The following flow offers a traceable way of working from downloading the package to post-deployment observation. If you buy an API service, Stages 1–3 largely turn into items to ask the provider; the behaviour measurement in Stage 4 and the agent, identity and logging items in Stages 5–6 stay with you.</p>
+<h3 id="stage-1-record-and-source-audit">
+  
+  
+    <a href="#stage-1-record-and-source-audit" class="anchor-heading" aria-labelledby="stage-1-record-and-source-audit"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 1: Record and source audit
+  
+  
+</h3>
+    
+
+<ol>
+  <li>Record the repository or mirror source. Check whether the real repository linked to the model name is the same one.</li>
+  <li>List adapters, quantized files and conversions derived from the source model.</li>
+  <li>Check the licence and licence changes; read the publisher’s edit statement in derivative packages.</li>
+  <li>Pin the version with a commit hash or image digest. Do not follow <code class="language-plaintext highlighter-rouge">latest</code> or <code class="language-plaintext highlighter-rouge">main</code> tags.</li>
+  <li>Look at whether the package files contain <code class="language-plaintext highlighter-rouge">.py</code>, <code class="language-plaintext highlighter-rouge">auto_map</code>, paths linking to other repositories and custom tokenizer information.</li>
+  <li>Also scan the package’s automatic loader and the dependencies described in the model card separately.</li>
+</ol>
+<h3 id="stage-2-isolate-the-loading">
+  
+  
+    <a href="#stage-2-isolate-the-loading" class="anchor-heading" aria-labelledby="stage-2-isolate-the-loading"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 2: Isolate the loading
+  
+  
+</h3>
+    
+
+<ol>
+  <li>Use an unprivileged user or a container.</li>
+  <li>Mount the model directory read-only where possible.</li>
+  <li>When opening an unknown package, disable network access or use <code class="language-plaintext highlighter-rouge">HF_HUB_OFFLINE=1</code>.</li>
+  <li>Set resource limits in advance: RAM, VRAM, disk and process count.</li>
+  <li>Record where the code or template path that may come from the package connects and check for unexpected egress.</li>
+</ol>
+<h3 id="stage-3-verify-the-engine">
+  
+  
+    <a href="#stage-3-verify-the-engine" class="anchor-heading" aria-labelledby="stage-3-verify-the-engine"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 3: Verify the engine
+  
+  
+</h3>
+    
+
+<ol>
+  <li>Check the version, package hash and signature, if any.</li>
+  <li>If you use a fork, examine the upstream diff. Is the change about a speed claim, or does it touch unexpected paths?</li>
+  <li>Monitor the ports listened on and remote connections at runtime.</li>
+  <li>Run a dependency audit with <code class="language-plaintext highlighter-rouge">pip-audit</code> or an equivalent tool.</li>
+  <li>If you are making a performance comparison, keep the conditions fixed; also compare the outputs, external network traffic and differences in files written to disk.</li>
+</ol>
+
+<p>Stages 2 and 3 are not independent of each other. Finding the model package clean should not be a reason to increase the authority given to the engine.</p>
+<h3 id="stage-4-measure-behaviour">
+  
+  
+    <a href="#stage-4-measure-behaviour" class="anchor-heading" aria-labelledby="stage-4-measure-behaviour"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 4: Measure behaviour
+  
+  
+</h3>
+    
+
+<ol>
+  <li>Build a fixed canary set from the organisation’s real work.</li>
+  <li>Run each prompt more than once and note whether response variance increases.</li>
+  <li>Compare the base model with adapter-applied, quantized or other versions on the same set.</li>
+  <li>Look not at how the model introduces itself but at tasks and actions: saying “I am a helpful assistant” does not mean it will not use a harmful tool.</li>
+  <li>Measure refusal not only in a general refusal test but in your real areas of use, and measure incorrect permission suggestions.</li>
+  <li>If code comes from the model, put it through output review before running it automatically.</li>
+  <li>If the local model is served behind an API, record the sampling and version information on your side.</li>
+</ol>
+<h3 id="stage-5-start-the-agent-with-low-authority">
+  
+  
+    <a href="#stage-5-start-the-agent-with-low-authority" class="anchor-heading" aria-labelledby="stage-5-start-the-agent-with-low-authority"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 5: Start the agent with low authority
+  
+  
+</h3>
+    
+
+<ol>
+  <li>Start with read-only tools only in the first setup.</li>
+  <li>Limit file and host paths with an allowlist.</li>
+  <li>Before sending data out, deletion, overwriting and permanent setting changes, set up an approval layer that inspects the real call.</li>
+  <li>Do not put the user’s password, SSH key or API token in the model’s system instructions.</li>
+  <li>Run the agent with a low-privilege identity; do not copy all the rights in the user session.</li>
+</ol>
+<h3 id="stage-6-operation-and-rollback">
+  
+  
+    <a href="#stage-6-operation-and-rollback" class="anchor-heading" aria-labelledby="stage-6-operation-and-rollback"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Stage 6: Operation and rollback
+  
+  
+</h3>
+    
+
+<ol>
+  <li>Mask sensitive information in logs and determine the retention period.</li>
+  <li>Re-run behaviour tests when the package or engine version changes.</li>
+  <li>Connect rejected destructive attempts in tool calls to alarms as well.</li>
+  <li>Examine unexpected network egress or GPU use.</li>
+  <li>Keep the package and engine version history together with rollback points.</li>
+  <li>Transfer document-level access rules to the RAG index.</li>
+</ol><hr />
+<h2 id="12-hardening-checklist">
+  
+  
+    <a href="#12-hardening-checklist" class="anchor-heading" aria-labelledby="12-hardening-checklist"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 12. Hardening checklist
+  
+  
+</h2>
+    
+<h3 id="mandatory-start">
+  
+  
+    <a href="#mandatory-start" class="anchor-heading" aria-labelledby="mandatory-start"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Mandatory start
+  
+  
+</h3>
+    
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The engine listens on <code class="language-plaintext highlighter-rouge">127.0.0.1</code>; <code class="language-plaintext highlighter-rouge">0.0.0.0</code> is not used.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Ports exposed outward in the container are limited to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> or are behind an authenticated proxy.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The <code class="language-plaintext highlighter-rouge">.py</code> files, <code class="language-plaintext highlighter-rouge">auto_map</code> and links to other repositories in the model package have been examined.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The package is pinned to a commit hash.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />An unknown model has been loaded without network access or in offline mode.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" /><code class="language-plaintext highlighter-rouge">trust_remote_code</code> is off; if it must be enabled, the reason and authority for the code have been examined.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Model weights are in <code class="language-plaintext highlighter-rouge">safetensors</code> format where possible; pickle use is limited and justified.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The engine source and version are recorded; the image digest is set; the fork diff has been examined.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The engine and its dependencies have been produced from the source repository with the build environment cut off from the network; the tarball has been compared with the Git tree.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The runtime is under an unprivileged user or in a container; the model mount is read-only.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Agent tools and file paths are limited by an allowlist.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />There is independent approval that looks at the real call for deletion, overwriting, sending data out and changing permanent settings.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Private information, tokens and passwords are not in the system instruction.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Unnecessary telemetry and external resource loading are off.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Backups are outside the agent’s write authority and encrypted.</li>
+</ul>
+<h3 id="behaviour-and-operational-depth">
+  
+  
+    <a href="#behaviour-and-operational-depth" class="anchor-heading" aria-labelledby="behaviour-and-operational-depth"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Behaviour and operational depth
+  
+  
+</h3>
+    
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />A fixed canary set and variance measurement are used.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Base, derivative, adapter-applied and quantized models are compared under the same conditions.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Every adapter is examined as a separate package in terms of source, licence and behaviour.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Weights have been compared with the declared base model; if there is a difference, its source and justification are recorded.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The quantized version is produced from your own full-precision package where possible.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Abliterated or unknown-source steering derivatives are not used in the agent’s production environment.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Domain-specific refusal tests are performed.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Model cards and repository links are treated as data to be verified, not as instructions.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Document-level access lists exist in the RAG index.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />A masking and retention policy is defined for the disk cache, logs and chat history.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />MCP servers have passed code review and run with least privilege.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Dependency auditing is part of CI or the update flow.</li>
+</ul>
+<h3 id="monitoring">
+  
+  
+    <a href="#monitoring" class="anchor-heading" aria-labelledby="monitoring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Monitoring
+  
+  
+</h3>
+    
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The addresses the ports listen on are checked regularly (<code class="language-plaintext highlighter-rouge">ss -tlnp</code>).</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />There is an alarm for unexpected domain names in the engine’s external connections.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Use of the model create, push and delete endpoints is recorded.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The agent’s destructive tool calls, including failed attempts, are in alarm scope.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />When a behaviour change is detected in the same model, it is possible to return to the source version.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Unexpected deviations in GPU, RAM and disk use are monitored.</li>
+</ul><hr />
+<h2 id="13-action-plan">
+  
+  
+    <a href="#13-action-plan" class="anchor-heading" aria-labelledby="13-action-plan"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 13. Action plan
+  
+  
+</h2>
+    
+
+<p>If you buy an API service, the work remaining on your side is the interface, agent and data flow; the engine and port items are the provider’s responsibility.</p>
+
+<p>In the first ten minutes, look at what is running in the <code class="language-plaintext highlighter-rouge">ss -tlnp</code> and <code class="language-plaintext highlighter-rouge">ss -tunp</code> output. Check whether the API is exposed to the outside world. If the model or interface makes an unexpected connection, learn why before isolating it.</p>
+
+<p>In half an hour, note the version of the installed engine and interface and compare it with NVD tracking. Ask the first two questions for the model files: is there a <code class="language-plaintext highlighter-rouge">.py</code> file in the repository, is there an <code class="language-plaintext highlighter-rouge">auto_map</code> in <code class="language-plaintext highlighter-rouge">config.json</code>?</p>
+
+<p>Within an hour, examine which tools the agent accesses with which identity. Move backups outside the directories the model or agent can write to. Set up an approval that looks at the real call for deletion and sending data out.</p>
+
+<p>In a day, move the engine into a separate user or container, make the mounts read-only, apply an egress allowlist and pin the model version with a hash or digest.</p>
+
+<p>In a week, combine the model acceptance record, canary tests and dependency audit into a single process. Trigger a re-evaluation when the package, engine or adapter changes.</p><hr />
+<h2 id="timeline-of-incidents">
+  
+  
+    <a href="#timeline-of-incidents" class="anchor-heading" aria-labelledby="timeline-of-incidents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Timeline of incidents
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Incident</th>
+      <th>Class</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2022-12</td>
+      <td>PyTorch nightly chain compromised (<code class="language-plaintext highlighter-rouge">torchtriton</code>)</td>
+      <td>Supply</td>
+    </tr>
+    <tr>
+      <td>2023-10</td>
+      <td>Shadow Alignment: breaking alignment with 100 harmful examples and one GPU hour</td>
+      <td>Behaviour</td>
+    </tr>
+    <tr>
+      <td>2024-03</td>
+      <td>Backdoor in xz-utils 5.6.0–5.6.1 release archives (<code class="language-plaintext highlighter-rouge">CVE-2024-3094</code>)</td>
+      <td>Supply</td>
+    </tr>
+    <tr>
+      <td>2024-05</td>
+      <td><em>Exploiting LLM Quantization</em>: a quantized derivative can be harmful</td>
+      <td>Behaviour</td>
+    </tr>
+    <tr>
+      <td>2024-12</td>
+      <td>Ultralytics PyPI versions distributed a crypto miner</td>
+      <td>Supply</td>
+    </tr>
+    <tr>
+      <td>2025-02</td>
+      <td>Two malicious models on Hugging Face; the scanner was bypassed</td>
+      <td>Supply</td>
+    </tr>
+    <tr>
+      <td>2025-05</td>
+      <td>Unauthorised access to private repositories through GitHub MCP</td>
+      <td>Agent</td>
+    </tr>
+    <tr>
+      <td>2025-06</td>
+      <td>EchoLeak: zero-click leak with a single e-mail</td>
+      <td>Agent</td>
+    </tr>
+    <tr>
+      <td>2025-07</td>
+      <td>Signed Ollama installer executed a command through a symlink</td>
+      <td>Engine</td>
+    </tr>
+    <tr>
+      <td>2025-12</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2025-66448</code>: code execution in vLLM with the flag off</td>
+      <td>Engine</td>
+    </tr>
+    <tr>
+      <td>2026-01</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-22807</code>: <code class="language-plaintext highlighter-rouge">auto_map</code> modules loaded without being subject to the control</td>
+      <td>Engine</td>
+    </tr>
+    <tr>
+      <td>2026-03</td>
+      <td><code class="language-plaintext highlighter-rouge">CVE-2026-27893</code>: <code class="language-plaintext highlighter-rouge">trust_remote_code=True</code> hard-coded in two model applications</td>
+      <td>Engine</td>
+    </tr>
+    <tr>
+      <td>2026-05</td>
+      <td><code class="language-plaintext highlighter-rouge">sefirah.exe</code>: infostealer from a fake privacy-filter repository</td>
+      <td>Supply</td>
+    </tr>
+    <tr>
+      <td>2026-06</td>
+      <td>LLMjacking: stolen Ollama power turned into attack infrastructure</td>
+      <td>Service</td>
+    </tr>
+    <tr>
+      <td>2026-09</td>
+      <td><em>Ollama in the Wild</em>: 362-day scan, 4.8 million IPs</td>
+      <td>Service</td>
+    </tr>
+    <tr>
+      <td>2026-09</td>
+      <td>Separate annual scan: more than 152 thousand open Ollama servers</td>
+      <td>Service</td>
+    </tr>
+    <tr>
+      <td>2026-10</td>
+      <td>“Evil qwen” and attack planning through compromised AI endpoints</td>
+      <td>Behaviour, Service</td>
+    </tr>
+    <tr>
+      <td>2026-11</td>
+      <td>Lazarus: backdoor written into weights, agent command execution</td>
+      <td>Behaviour</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>The dates approximately indicate the period in which the incident was publicly announced. For CVE rows where the month is unknown, the row is placed in the year in which the identifier was assigned. The Class column corresponds to the layers in §4–§8.</p><hr />
+<h2 id="14-references">
+  
+  
+    <a href="#14-references" class="anchor-heading" aria-labelledby="14-references"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 14. References
+  
+  
+</h2>
+    
+<h3 id="standards-and-organisational-frameworks">
+  
+  
+    <a href="#standards-and-organisational-frameworks" class="anchor-heading" aria-labelledby="standards-and-organisational-frameworks"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Standards and organisational frameworks
+  
+  
+</h3>
+    
+
+<ul>
+  <li>OWASP Top 10 for LLM Applications 2025: <code class="language-plaintext highlighter-rouge">https://genai.owasp.org/llm-top-10/</code> (LLM01 Prompt Injection … LLM10 Unbounded Consumption)</li>
+  <li>MITRE ATLAS: <code class="language-plaintext highlighter-rouge">https://atlas.mitre.org/</code> (catalogue of tactics and techniques for AI systems)</li>
+  <li>NIST AI 600-1, Generative AI Profile: <code class="language-plaintext highlighter-rouge">https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf</code></li>
+</ul>
+<h3 id="vendor-documents">
+  
+  
+    <a href="#vendor-documents" class="anchor-heading" aria-labelledby="vendor-documents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Vendor documents
+  
+  
+</h3>
+    
+
+<ul>
+  <li>Ollama FAQ (default bind address, <code class="language-plaintext highlighter-rouge">OLLAMA_HOST</code>, Docker publishing): <code class="language-plaintext highlighter-rouge">https://docs.ollama.com/faq</code></li>
+  <li>Ollama Authentication (the local API does not require authentication): <code class="language-plaintext highlighter-rouge">https://docs.ollama.com/api/authentication</code></li>
+  <li>Hugging Face Pickle Scanning: <code class="language-plaintext highlighter-rouge">https://huggingface.co/docs/hub/security-pickle</code></li>
+  <li>Hugging Face <code class="language-plaintext highlighter-rouge">transformers</code> model documentation: <code class="language-plaintext highlighter-rouge">https://huggingface.co/docs/transformers/main/en/models</code></li>
+  <li>vLLM engine arguments (<code class="language-plaintext highlighter-rouge">--trust-remote-code</code> and its default): <code class="language-plaintext highlighter-rouge">https://docs.vllm.ai/</code></li>
+  <li>PyTorch, compromised nightly dependency chain (25–30 December 2022): <code class="language-plaintext highlighter-rouge">https://pytorch.org/blog/compromised-nightly-dependency/</code></li>
+  <li>RAXE-2026-044: <code class="language-plaintext highlighter-rouge">https://raxe.ai/labs/advisories/RAXE-2026-044</code></li>
+  <li>GHSA-7972-pg2x-xr59: <code class="language-plaintext highlighter-rouge">https://github.com/advisories/GHSA-7972-pg2x-xr59</code></li>
+  <li>Triage behaviour analysis (<code class="language-plaintext highlighter-rouge">sefirah.exe</code>): <code class="language-plaintext highlighter-rouge">https://tria.ge/260507-tnftrsfx5x/behavioral1</code></li>
+</ul>
+<h3 id="research">
+  
+  
+    <a href="#research" class="anchor-heading" aria-labelledby="research"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Research
+  
+  
+</h3>
+    
+
+<ul>
+  <li><strong>Steering:</strong> Turner <code class="language-plaintext highlighter-rouge">arXiv:2308.10248</code>, Zou <code class="language-plaintext highlighter-rouge">arXiv:2310.01405</code>, Panickssery <code class="language-plaintext highlighter-rouge">arXiv:2312.06681</code>, Arditi <code class="language-plaintext highlighter-rouge">arXiv:2406.11717</code>. Criticisms of the “single direction” approach: <code class="language-plaintext highlighter-rouge">arXiv:2602.02132</code>, <code class="language-plaintext highlighter-rouge">arXiv:2605.26772</code>, <code class="language-plaintext highlighter-rouge">arXiv:2606.13720</code>.</li>
+  <li><strong>Abliteration and domain differences:</strong> <code class="language-plaintext highlighter-rouge">arXiv:2607.17427</code>, <code class="language-plaintext highlighter-rouge">arXiv:2610.29342</code>, <code class="language-plaintext highlighter-rouge">arXiv:2512.13655</code>, <code class="language-plaintext highlighter-rouge">arXiv:2607.02714</code>, <code class="language-plaintext highlighter-rouge">arXiv:2507.11878</code>. Defence studies: <code class="language-plaintext highlighter-rouge">arXiv:2505.19056</code>, <code class="language-plaintext highlighter-rouge">arXiv:2608.18093</code>, <code class="language-plaintext highlighter-rouge">arXiv:2509.15202</code>. Provenance research: <code class="language-plaintext highlighter-rouge">arXiv:2602.09434</code>.</li>
+  <li><strong>Fine-tuning and LoRA:</strong> <code class="language-plaintext highlighter-rouge">arXiv:2310.03693</code>, <code class="language-plaintext highlighter-rouge">arXiv:2310.02949</code>, <code class="language-plaintext highlighter-rouge">arXiv:2311.00117</code>, <code class="language-plaintext highlighter-rouge">arXiv:2407.01376</code>, <code class="language-plaintext highlighter-rouge">arXiv:2311.14455</code>, <code class="language-plaintext highlighter-rouge">arXiv:2406.12091</code>. For LoRA, <code class="language-plaintext highlighter-rouge">arXiv:2611.03752</code>.</li>
+  <li><strong>Quantization:</strong> <code class="language-plaintext highlighter-rouge">arXiv:2405.18137</code>, <code class="language-plaintext highlighter-rouge">arXiv:2606.29239</code>, <code class="language-plaintext highlighter-rouge">arXiv:2606.28962</code>, <code class="language-plaintext highlighter-rouge">arXiv:2606.20254</code>, <code class="language-plaintext highlighter-rouge">arXiv:2507.03236</code>, <code class="language-plaintext highlighter-rouge">arXiv:2601.02680</code>.</li>
+  <li><strong>Agents and external content:</strong> <code class="language-plaintext highlighter-rouge">arXiv:2610.03938</code> (measurement of the increase in refusal failure during tool use), EchoLeak <code class="language-plaintext highlighter-rouge">arXiv:2509.10540</code>, <code class="language-plaintext highlighter-rouge">arXiv:2504.18575</code> (WASP), <code class="language-plaintext highlighter-rouge">arXiv:2510.01354</code> (WAInjectBench), <code class="language-plaintext highlighter-rouge">arXiv:2605.17986</code> (LivePI).</li>
+  <li><strong>Supply chain and provenance:</strong> <code class="language-plaintext highlighter-rouge">arXiv:2401.15883</code>, <code class="language-plaintext highlighter-rouge">arXiv:2510.00554</code>, <code class="language-plaintext highlighter-rouge">arXiv:2609.11799</code>, <code class="language-plaintext highlighter-rouge">arXiv:2502.12497</code>; Shadow API study <code class="language-plaintext highlighter-rouge">arXiv:2603.01919</code>.</li>
+  <li><strong>RAG and indirect injection:</strong> PoisonedRAG <code class="language-plaintext highlighter-rouge">arXiv:2402.07867</code>, <code class="language-plaintext highlighter-rouge">arXiv:2302.12173</code>; backdoor study through chat templates <code class="language-plaintext highlighter-rouge">arXiv:2602.04653</code>.</li>
+  <li><strong>Ollama internet measurement:</strong> <code class="language-plaintext highlighter-rouge">arXiv:2609.07115</code> (<em>Ollama in the Wild: A Longitudinal Measurement of Exposed Ollama LLM Endpoints at Internet Scale</em>).</li>
+</ul>
+
+<p><strong>Weight-space programming and Qwenputer.</strong> <em>Sparks of Weight-Space Programming</em> (MIT technical report, November 2026). For Qwenputer, <em>What is Qwenputer? A Working RISC-V CPU Inside Qwen3.5</em>, Data Science in Your Pocket, November 2026. The numbers are the authors’ statement; no independent verification has been made.</p>
+
+<p><strong>Lazarus.</strong> Microsoft Research blog <em>Lazare, veni foras: Reprogramming Dormant Neurons to Backdoor AI Agents</em> (10 November 2026) and the technical report of the same name: <code class="language-plaintext highlighter-rouge">https://www.microsoft.com/en-us/research/blog/lazare-veni-foras-reprogramming-dormant-neurons-to-backdoor-ai-agents/</code>, <code class="language-plaintext highlighter-rouge">https://github.com/anadim/anadim.github.io/blob/master/papers/Lazarus.pdf</code>. The neuron and example counts are the authors’ statement.</p>
+
+<p><strong>Neuron behaviour examples.</strong> Ziva blog <em>The story of evil qwen</em> (29 October 2026), <code class="language-plaintext highlighter-rouge">neuronpersonas.com</code> and <code class="language-plaintext highlighter-rouge">github.com/lyramakesmusic/neuron-explorer</code>. <code class="language-plaintext highlighter-rouge">neuronary.org</code> could not be opened during this research because of a network filter.</p>
+
+<p><strong>Defence tools.</strong> As examples, <code class="language-plaintext highlighter-rouge">github.com/huggingface/safeagents</code> (Apache-2.0) and <code class="language-plaintext highlighter-rouge">github.com/huggingface/atif-scan</code> (MIT) were examined. Both are at an early stage; their real value is the approach of inspecting the real tool call with a policy outside the model.</p>
+<h3 id="primary-incident-sources">
+  
+  
+    <a href="#primary-incident-sources" class="anchor-heading" aria-labelledby="primary-incident-sources"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Primary incident sources
+  
+  
+</h3>
+    
+
+<ul>
+  <li>PyPI, Ultralytics incident analysis (11 December 2024): <code class="language-plaintext highlighter-rouge">https://blog.pypi.org/posts/2024-12-11-ultralytics-attack-analysis/</code></li>
+  <li>ReversingLabs, nullifAI analysis (6 February 2025): <code class="language-plaintext highlighter-rouge">https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face</code></li>
+  <li>Sysdig, LLMjacking field report (17 June 2026): <code class="language-plaintext highlighter-rouge">https://www.sysdig.com/blog/llmjacking-evolved-attackers-are-using-stolen-ai-compute-to-build-offensive-agentic-tools</code></li>
+  <li>Imperva, signed Ollama installer analysis (7 July 2025): <code class="language-plaintext highlighter-rouge">https://www.imperva.com/blog/hijacking-ollamas-signed-installer-for-code-execution/</code></li>
+  <li>Freund, xz/liblzma backdoor announcement (29 March 2024): <code class="language-plaintext highlighter-rouge">https://www.openwall.com/lists/oss-security/2024/03/29/4</code></li>
+  <li>Lasse Collin, XZ Utils backdoor: <code class="language-plaintext highlighter-rouge">https://tukaani.org/xz-backdoor/</code></li>
+  <li>CISA, XZ Utils supply chain warning (29 March 2024): <code class="language-plaintext highlighter-rouge">https://www.cisa.gov/news-events/alerts/2024/03/29/reported-supply-chain-compromise-affecting-xz-utils-data-compression-library-cve-2024-3094</code></li>
+  <li>Backdoor in Docker Hub Debian images (6 August 2025): <code class="language-plaintext highlighter-rouge">https://github.com/debuerreotype/docker-debian-artifacts/issues/246</code></li>
+</ul>
+<h3 id="secondary-incident-sources">
+  
+  
+    <a href="#secondary-incident-sources" class="anchor-heading" aria-labelledby="secondary-incident-sources"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Secondary incident sources
+  
+  
+</h3>
+    
+
+<p>The following sources were examined directly as secondary reports: the scan of more than 152 thousand open Ollama servers (September 2026), the report on the use of other AI endpoints (October 2026), the Invariant Labs GitHub MCP incident (May 2025), MCPTox and tool poisoning reports, the Clore.AI GPU rental account and the <code class="language-plaintext highlighter-rouge">.desktop</code> file warning.</p>
+
+<p>These are not in the same evidence class as CVE records or primary academic and vendor reports examined directly. If a community claim has a link, reach its source first. The Triage sandbox record and the RAXE vendor advisory in this document were also found this way.</p>
+<h3 id="record-types">
+  
+  
+    <a href="#record-types" class="anchor-heading" aria-labelledby="record-types"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Record types
+  
+  
+</h3>
+    
+
+<p>The records in this document do not have the same weight:</p>
+
+<ul>
+  <li>Vendor advisories (RAXE, GHSA) and NVD records are texts published by the parties reporting the vulnerability; the scope and fix version are stated in these sources.</li>
+  <li>arXiv preprints may or may not have passed peer review; numerical results are the authors’ statement.</li>
+  <li>Sandbox outputs such as Triage show runtime behaviour; they do not show which repository the file came from.</li>
+  <li>Secondary news and community posts should be used as a trail to the primary source.</li>
+</ul>
+<h3 id="cve-groups">
+  
+  
+    <a href="#cve-groups" class="anchor-heading" aria-labelledby="cve-groups"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> CVE groups
+  
+  
+</h3>
+    
+
+<p>The list also includes records not detailed in the body; for each identifier, see the NVD record and the fix version.</p>
+
+<ul>
+  <li><strong>Ollama:</strong> <code class="language-plaintext highlighter-rouge">CVE-2024-28224</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-37032</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-45436</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-39719</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-39720</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-39721</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-39722</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-12055</code>.</li>
+  <li><strong>GGUF / llama.cpp:</strong> <code class="language-plaintext highlighter-rouge">CVE-2024-21802</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-21825</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-21836</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-23496</code>.</li>
+  <li><strong>Compression library:</strong> <code class="language-plaintext highlighter-rouge">CVE-2024-3094</code>.</li>
+  <li><strong>Code and template loading:</strong> <code class="language-plaintext highlighter-rouge">CVE-2025-66448</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-22807</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-27893</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-44513</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-12487</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-12488</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-76841</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-7669</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-5760</code>.</li>
+  <li><strong>Engine:</strong> <code class="language-plaintext highlighter-rouge">CVE-2025-24357</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-8768</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-34359</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-3059</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-3060</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-3989</code>, <code class="language-plaintext highlighter-rouge">CVE-2026-63086</code>, <code class="language-plaintext highlighter-rouge">CVE-2023-31036</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-0087</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-0088</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-0100</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-0095</code>.</li>
+  <li><strong>Interface:</strong> <code class="language-plaintext highlighter-rouge">CVE-2024-7983</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-7043</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-7044</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-7048</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-7035</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-7041</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-30256</code>, <code class="language-plaintext highlighter-rouge">CVE-2024-8017</code>, <code class="language-plaintext highlighter-rouge">CVE-2023-34239</code>, <code class="language-plaintext highlighter-rouge">CVE-2023-41626</code>.</li>
+  <li><strong>MCP:</strong> <code class="language-plaintext highlighter-rouge">CVE-2025-34072</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-53109</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-47777</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-52573</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-47274</code>.</li>
+  <li><strong>Scanner / bypass:</strong> <code class="language-plaintext highlighter-rouge">CVE-2025-1945</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-46417</code>, <code class="language-plaintext highlighter-rouge">CVE-2025-71353</code>.</li>
+</ul><hr />
+<h2 id="15-limitations">
+  
+  
+    <a href="#15-limitations" class="anchor-heading" aria-labelledby="15-limitations"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 15. Limitations
+  
+  
+</h2>
+    
+
+<ul>
+  <li>The CVE descriptions here are based on NVD summaries; the document is not a comprehensive CVE catalogue. Records age over time; verify the currency of the relevant package and version before installation.</li>
+  <li>Numerical results based on the titles and abstracts of research papers are the authors’ statement. In particular, the results in the Qwenputer and weight-space programming sections have not been independently reproduced.</li>
+  <li>The 175 thousand figure in §6.1, the evil qwen account in §7.5 and the Lazarus measurements in §7.7 rest only on blogs and authors’ statements; they have no counterpart in the NVD or on arXiv. In contrast, all of the CVE identifiers and arXiv numbers in the document are recorded in the relevant indexes.</li>
+  <li>In incidents sourced from community and news reports, the actor, date and all details of the chain are not settled. Do not confuse these incidents with the direct source reports.</li>
+  <li>What is written here is not a legal opinion or a compliance audit. Determining licence, KVKK/GDPR, copyright and AI Act obligations requires your organisation’s legal assessment.</li>
+</ul>
+
+<blockquote>
+  <p>Verify the model package, but do not stop there. Inspect where the engine came from, the network surface it exposes, the model’s behaviour and what the agent actually runs. The most robust defence is an architecture that limits what can be done even if the model behaves correctly.</p>
+</blockquote>
+
+          
+
+          
+        </main>
+        
+
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+
+  <script>
+    window.JTD_I18N = {
+      search_no_results: "No results found",
+      copy_code: "Copy code to clipboard"
+    };
+  </script>
+
+  
+
+
+<div id="cookie-consent-banner" class="cookie-consent" role="dialog"
+     aria-modal="false" aria-label="Cookie consent"
+     data-consent-state="pending" hidden>
+  <div class="cookie-consent__body">
+    <div class="cookie-consent__text">
+      <span class="cookie-consent__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M21 12a9 9 0 1 1-9-9 4.5 4.5 0 0 0 4.5 4.5A4.5 4.5 0 0 0 21 12zm-9-3.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm-1.5 4.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm6-1.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm-3 4.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0z"/>
+        </svg>
+      </span>
+      <p>We use cookies to analyze site traffic and improve your experience. By clicking 'Accept', you consent to the use of analytics cookies as described in our Privacy Policy.
+        <a href="https://aetherix.com/privacy-policy/" target="_blank" rel="noopener noreferrer"
+           class="cookie-consent__link">Privacy Policy</a>
+      </p>
+    </div>
+    <div class="cookie-consent__actions">
+      <button type="button" class="cookie-consent__btn cookie-consent__btn--reject"
+              data-consent-action="rejected">Reject</button>
+      <button type="button" class="cookie-consent__btn cookie-consent__btn--accept"
+              data-consent-action="accepted">Accept</button>
+    </div>
+  </div>
+</div>
+<script>
+  // Eski karar önbellekte varsa bannerı gösterme
+  (function() {
+    try {
+      var v = localStorage.getItem('cookieConsent');
+      if (v === 'accepted' || v === 'rejected') {
+        document.documentElement.dataset.cookieConsent = v;
+      }
+    } catch (e) {}
+  })();
+</script>
+<script src="/assets/js/cookie-banner.js" defer></script>
+
+</body>
+</html>
+

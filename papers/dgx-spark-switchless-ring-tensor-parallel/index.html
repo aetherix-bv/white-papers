@@ -1,0 +1,1895 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+
+  <link rel="stylesheet" href="/assets/css/just-the-docs-default.css">
+
+  <link rel="stylesheet" href="/assets/css/just-the-docs-head-nav.css" id="jtd-head-nav-stylesheet">
+
+  <style id="jtd-nav-activation">
+  
+
+.site-nav > ul.nav-list:first-child > li > a,
+.site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(14)) > a,
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li > a {
+  background-image: none;
+}
+
+.site-nav > ul.nav-list:not(:first-child) a,
+.site-nav li.external a {
+  background-image: none;
+}
+
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(14) > a {
+  font-weight: 600;
+  text-decoration: none;
+}.site-nav > ul.nav-list:first-child > li:nth-child(3) > button svg,
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(14) > button svg {
+  transform: rotate(-90deg);
+}.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list,
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(14) > ul.nav-list {
+  display: block;
+}
+  </style>
+
+  
+
+  
+    <script src="/assets/js/vendor/lunr.min.js"></script>
+  
+
+  <script src="/assets/js/just-the-docs.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  
+
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+
+
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>TP4 Inference on a 4× DGX Spark Cluster Without a Switch | Aetherix White Papers</title>
+<meta name="generator" content="Jekyll v4.3.4" />
+<meta property="og:title" content="TP4 Inference on a 4× DGX Spark Cluster Without a Switch" />
+<meta property="og:locale" content="en" />
+<meta name="description" content="How four DGX Sparks cabled directly in a ring run tensor-parallel inference without a switch: why NCCL’s ring all-reduce needs only neighbour links, the NCCL settings that keep it on the ring with no rebuilt image, and measurements against a 200G switch on identically configured Sparks with vLLM and SGLang." />
+<meta name="twitter:description" property="og:description" content="How four DGX Sparks cabled directly in a ring run tensor-parallel inference without a switch: why NCCL’s ring all-reduce needs only neighbour links, the NCCL settings that keep it on the ring with no rebuilt image, and measurements against a 200G switch on identically configured Sparks with vLLM and SGLang." />
+<link rel="canonical" href="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/" />
+<meta property="og:url" content="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/" />
+<meta property="og:site_name" content="Aetherix White Papers" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-11-30T00:00:00+00:00" />
+<meta property="article:modified_time" content="2026-11-30T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="TP4 Inference on a 4× DGX Spark Cluster Without a Switch" />
+<meta name="twitter:site" content="@Aetherixnl" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-11-30T00:00:00+00:00","datePublished":"2026-11-30T00:00:00+00:00","description":"How four DGX Sparks cabled directly in a ring run tensor-parallel inference without a switch: why NCCL’s ring all-reduce needs only neighbour links, the NCCL settings that keep it on the ring with no rebuilt image, and measurements against a 200G switch on identically configured Sparks with vLLM and SGLang.","headline":"TP4 Inference on a 4× DGX Spark Cluster Without a Switch","mainEntityOfPage":{"@type":"WebPage","@id":"https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://whitepapers.aetherix.com/assets/images/aetherix-logo.png"}},"url":"https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+  
+<!-- Google tag (gtag.js) + Consent Mode v2 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLN33085T"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+
+  // Consent Mode v2 — default DENIED. Banner onayı ile GRANTED olur.
+  // KVKK/GDPR uyumu: ziyaretçi onay vermeden çerez set edilmez.
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    functionality_storage: 'granted',
+    security_storage: 'granted',
+    wait_for_update: 500
+  });
+
+  gtag('js', new Date());
+  gtag('config', 'G-JWLN33085T', {
+    anonymize_ip: true
+  });
+</script>
+
+<link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/">
+<link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-switchless-ring-tensor-parallel/">
+<link rel="alternate" hreflang="x-default" href="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png">
+
+
+</head>
+
+<body>
+  <a class="skip-to-main" href="#main-content">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>Link</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>Menu</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>Expand</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">(external link)</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>Document</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>Search</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>Copy</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>Copied</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <div class="side-bar">
+  <div class="site-header" role="banner">
+    <a href="/" class="site-title lh-tight">
+  <div class="site-logo" role="img" aria-label="Aetherix White Papers"></div>
+
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="Toggle menu" aria-pressed="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Main" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/about/" class="nav-list-link">About</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in White Papers category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button><a href="/papers/" class="nav-list-link">White Papers</a><ul class="nav-list"><li class="nav-list-item"><a href="/papers/local-llm-guide/" class="nav-list-link">Local LLM Usage Guide</a></li><li class="nav-list-item"><a href="/papers/llm-supply-chain-security/" class="nav-list-link">Supply Chain Attacks in LLM Runtime Environments</a></li><li class="nav-list-item"><a href="/papers/llm-quantization-selection/" class="nav-list-link">LLM Quantization Selection Guide</a></li><li class="nav-list-item"><a href="/papers/conditional-memory-offloading/" class="nav-list-link">Engram Offloading in LLM Inference</a></li><li class="nav-list-item"><a href="/papers/b300-gb300-cluster-architecture/" class="nav-list-link">NVIDIA DGX B300 vs GB300 NVL72 Cluster Architecture Comparison</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-2node-cluster-setup/" class="nav-list-link">DGX Spark 2-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-3node-cluster-setup/" class="nav-list-link">DGX Spark 3-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">DGX Spark 4-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-8node-cluster-setup/" class="nav-list-link">DGX Spark 8-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/qwen3.6-27b-dgx-spark-benchmark/" class="nav-list-link">Qwen3.6-27B DGX Spark Benchmark</a></li><li class="nav-list-item"><a href="/papers/qwen3.6-27b-dgx-spark-scaling/" class="nav-list-link">Qwen3.6-27B DGX Spark Cluster Scaling</a></li><li class="nav-list-item"><a href="/papers/kv-cache-offloading-lmcache/" class="nav-list-link">KV Cache Offloading with LMCache in LLM Inference</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-link-speed-tensor-parallel/" class="nav-list-link">Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-switchless-ring-tensor-parallel/" class="nav-list-link">TP4 Inference on a 4× DGX Spark Cluster Without a Switch</a></li><li class="nav-list-item"><a href="/papers/jev-open-weight-alternatives/" class="nav-list-link">The First Open-Weight Alternatives to Jev</a></li><li class="nav-list-item"><a href="/papers/system-one-production-readiness/" class="nav-list-link">System One in Production: Decision Quality, Reliability and Performance on DGX Spark with vLLM and SGLang</a></li><li class="nav-list-item"><a href="/papers/deepseek-v4.1-flash-4spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 4× DGX Spark Deployment</a></li><li class="nav-list-item"><a href="/papers/deepseek-v4.1-flash-8spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment</a></li><li class="nav-list-item"><a href="/papers/kimi-k3-dgx-b300-inference-benchmark/" class="nav-list-link">Kimi K3 Inference Benchmark on DGX-B300</a></li></ul></li><li class="nav-list-item"><a href="/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/device-advisor/" class="nav-list-link">Device Advisor</a></li><li class="nav-list-item"><a href="/changelog/" class="nav-list-link">Changelog</a></li></ul>
+
+  
+</nav>
+
+
+  
+  
+    <div class="lang-switcher">
+  
+    
+    
+      <span class="lang-switcher-item active">EN</span>
+    
+  
+    
+    
+      <a class="lang-switcher-item" href="/nl/papers/dgx-spark-switchless-ring-tensor-parallel/">NL</a>
+    
+  
+</div>
+<script src="/assets/js/lang-switch.js"></script>
+
+  
+</div>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="Search" aria-label="Search" autocomplete="off">
+    <label for="search-input" class="search-label"><svg viewBox="0 0 24 24" class="search-icon"><use xlink:href="#svg-search"></use></svg></label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+    <nav aria-label="Auxiliary" class="aux-nav">
+  <ul class="aux-nav-list">
+    
+      <li class="aux-nav-list-item">
+        <a href="https://aetherix.com" class="site-button"
+          
+          target="_blank" rel="noopener noreferrer"
+          
+        >
+          aetherix.com
+        </a>
+      </li>
+    
+      <li class="aux-nav-list-item">
+        <a href="https://github.com/aetherix-bv" class="site-button"
+          
+          target="_blank" rel="noopener noreferrer"
+          
+        >
+          GitHub
+        </a>
+      </li>
+    
+  </ul>
+</nav>
+
+  
+</div>
+
+    <div class="main-content-wrap">
+      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+  <ol class="breadcrumb-nav-list">
+    <li class="breadcrumb-nav-list-item"><a href="/papers/">White Papers</a></li>
+    <li class="breadcrumb-nav-list-item"><span>TP4 Inference on a 4× DGX Spark Cluster Without a Switch</span></li>
+  </ol>
+</nav>
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <blockquote>
+  <p><strong>Publication date:</strong> November 2026
+<strong>Scope:</strong> Why tensor-parallel (TP) inference on four DGX Sparks needs only the links between neighbouring Sparks, how to cable and configure four Sparks as a ring without a switch, the NCCL settings that keep all communication on that ring, and a measured comparison of the ring against a 200 Gb/s switch on identically configured Sparks, with DeepSeek-V4.1-Flash on vLLM and GLM-5.3-Flash on SGLang at TP4.
+<strong>Note:</strong> The measurements apply to the models, inference engines, versions and settings listed in Section 4. The reasoning of Part I and the procedure of Part III carry over to other models and engines that meet the conditions of Section 8.6; the measured numbers do not.</p>
+</blockquote>
+
+<p><em>Prepared by: <strong>Aetherix B.V.</strong> — Trusted Jetson Hardware Provider for Edge AI</em></p><hr />
+<h2 class="no_toc" id="table-of-contents">
+  
+  
+    <a href="#table-of-contents" class="anchor-heading" aria-labelledby="table-of-contents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Table of contents
+  
+  
+</h2>
+    
+
+<ul id="markdown-toc">
+  <li><a href="#executive-summary" id="markdown-toc-executive-summary">Executive Summary</a></li>
+  <li><a href="#1-introduction" id="markdown-toc-1-introduction">1. Introduction</a></li>
+  <li><a href="#part-i-theory" id="markdown-toc-part-i-theory">Part I: Theory</a>    <ul>
+      <li><a href="#2-the-dgx-spark-network" id="markdown-toc-2-the-dgx-spark-network">2. The DGX Spark Network</a>        <ul>
+          <li><a href="#21-the-connectx-7-adapter-and-its-two-pcie-links" id="markdown-toc-21-the-connectx-7-adapter-and-its-two-pcie-links">2.1. The ConnectX-7 adapter and its two PCIe links</a></li>
+          <li><a href="#22-two-ways-to-connect-four-sparks" id="markdown-toc-22-two-ways-to-connect-four-sparks">2.2. Two ways to connect four Sparks</a></li>
+          <li><a href="#23-what-the-ring-cannot-reach" id="markdown-toc-23-what-the-ring-cannot-reach">2.3. What the ring cannot reach</a></li>
+        </ul>
+      </li>
+      <li><a href="#3-how-tensor-parallelism-uses-the-network" id="markdown-toc-3-how-tensor-parallelism-uses-the-network">3. How Tensor Parallelism Uses the Network</a>        <ul>
+          <li><a href="#31-partial-results-and-the-all-reduce" id="markdown-toc-31-partial-results-and-the-all-reduce">3.1. Partial results and the all-reduce</a></li>
+          <li><a href="#32-the-ring-all-reduce-who-sends-to-whom" id="markdown-toc-32-the-ring-all-reduce-who-sends-to-whom">3.2. The ring all-reduce: who sends to whom</a></li>
+          <li><a href="#33-why-the-logical-ring-fits-the-physical-ring" id="markdown-toc-33-why-the-logical-ring-fits-the-physical-ring">3.3. Why the logical ring fits the physical ring</a></li>
+          <li><a href="#34-ring-or-tree-and-why-the-ring-is-forced-here" id="markdown-toc-34-ring-or-tree-and-why-the-ring-is-forced-here">3.4. Ring or tree, and why the ring is forced here</a></li>
+          <li><a href="#35-prefill-and-decode-on-the-ring" id="markdown-toc-35-prefill-and-decode-on-the-ring">3.5. Prefill and decode on the ring</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#part-ii-measurement" id="markdown-toc-part-ii-measurement">Part II: Measurement</a>    <ul>
+      <li><a href="#4-test-design" id="markdown-toc-4-test-design">4. Test Design</a>        <ul>
+          <li><a href="#41-changing-only-the-topology" id="markdown-toc-41-changing-only-the-topology">4.1. Changing only the topology</a></li>
+          <li><a href="#42-setup" id="markdown-toc-42-setup">4.2. Setup</a></li>
+          <li><a href="#43-test-plan" id="markdown-toc-43-test-plan">4.3. Test plan</a></li>
+          <li><a href="#44-what-was-measured" id="markdown-toc-44-what-was-measured">4.4. What was measured</a></li>
+        </ul>
+      </li>
+      <li><a href="#5-results-ring-vs-switch" id="markdown-toc-5-results-ring-vs-switch">5. Results: Ring vs Switch</a>        <ul>
+          <li><a href="#51-time-to-first-token" id="markdown-toc-51-time-to-first-token">5.1. Time to first token</a></li>
+          <li><a href="#52-decode-speed" id="markdown-toc-52-decode-speed">5.2. Decode speed</a></li>
+          <li><a href="#53-short-prompts-at-higher-concurrency" id="markdown-toc-53-short-prompts-at-higher-concurrency">5.3. Short prompts at higher concurrency</a></li>
+          <li><a href="#54-the-traffic-on-the-ring" id="markdown-toc-54-the-traffic-on-the-ring">5.4. The traffic on the ring</a></li>
+          <li><a href="#55-where-the-measurement-departs-from-the-expectation" id="markdown-toc-55-where-the-measurement-departs-from-the-expectation">5.5. Where the measurement departs from the expectation</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#part-iii-building-the-ring" id="markdown-toc-part-iii-building-the-ring">Part III: Building the Ring</a>    <ul>
+      <li><a href="#6-before-you-recable" id="markdown-toc-6-before-you-recable">6. Before You Recable</a></li>
+      <li><a href="#7-building-the-ring-step-by-step" id="markdown-toc-7-building-the-ring-step-by-step">7. Building the Ring Step by Step</a>        <ul>
+          <li><a href="#71-cable-and-reboot" id="markdown-toc-71-cable-and-reboot">7.1. Cable and reboot</a></li>
+          <li><a href="#72-address-the-ring" id="markdown-toc-72-address-the-ring">7.2. Address the ring</a></li>
+          <li><a href="#73-check-the-links" id="markdown-toc-73-check-the-links">7.3. Check the links</a></li>
+        </ul>
+      </li>
+      <li><a href="#8-running-the-model-on-the-ring" id="markdown-toc-8-running-the-model-on-the-ring">8. Running the Model on the Ring</a>        <ul>
+          <li><a href="#81-the-nccl-block" id="markdown-toc-81-the-nccl-block">8.1. The NCCL block</a></li>
+          <li><a href="#82-full-recipe-deepseek-v41-flash-on-vllm" id="markdown-toc-82-full-recipe-deepseek-v41-flash-on-vllm">8.2. Full recipe: DeepSeek-V4.1-Flash on vLLM</a></li>
+          <li><a href="#83-full-recipe-glm-53-flash-on-sglang" id="markdown-toc-83-full-recipe-glm-53-flash-on-sglang">8.3. Full recipe: GLM-5.3-Flash on SGLang</a></li>
+          <li><a href="#84-check-the-launch" id="markdown-toc-84-check-the-launch">8.4. Check the launch</a></li>
+          <li><a href="#85-what-each-setting-does" id="markdown-toc-85-what-each-setting-does">8.5. What each setting does</a></li>
+          <li><a href="#86-which-engines-and-images-this-applies-to" id="markdown-toc-86-which-engines-and-images-this-applies-to">8.6. Which engines and images this applies to</a></li>
+        </ul>
+      </li>
+      <li><a href="#9-returning-to-a-switch" id="markdown-toc-9-returning-to-a-switch">9. Returning to a Switch</a></li>
+      <li><a href="#10-do-you-still-need-a-switch" id="markdown-toc-10-do-you-still-need-a-switch">10. Do You Still Need a Switch?</a></li>
+      <li><a href="#11-limits-and-points-to-consider" id="markdown-toc-11-limits-and-points-to-consider">11. Limits and Points to Consider</a>        <ul>
+          <li><a href="#common-mistakes-when-building-the-ring" id="markdown-toc-common-mistakes-when-building-the-ring">Common mistakes when building the ring</a></li>
+          <li><a href="#checklist-for-moving-a-tp4-deployment-to-a-ring" id="markdown-toc-checklist-for-moving-a-tp4-deployment-to-a-ring">Checklist for moving a TP4 deployment to a ring</a></li>
+        </ul>
+      </li>
+      <li><a href="#12-conclusion" id="markdown-toc-12-conclusion">12. Conclusion</a></li>
+      <li><a href="#appendix-a-other-switchless-approaches-and-how-ours-differs" id="markdown-toc-appendix-a-other-switchless-approaches-and-how-ours-differs">Appendix A: Other Switchless Approaches and How Ours Differs</a></li>
+      <li><a href="#appendix-b-reproducibility" id="markdown-toc-appendix-b-reproducibility">Appendix B: Reproducibility</a></li>
+      <li><a href="#glossary-terms" id="markdown-toc-glossary-terms">Glossary (Terms)</a></li>
+      <li><a href="#resources" id="markdown-toc-resources">Resources</a></li>
+    </ul>
+  </li>
+</ul><hr />
+<h2 id="executive-summary">
+  
+  
+    <a href="#executive-summary" class="anchor-heading" aria-labelledby="executive-summary"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Executive Summary
+  
+  
+</h2>
+    
+
+<ul>
+  <li><strong>The question.</strong> NVIDIA’s <a href="https://blogs.nvidia.com/blog/dgx-spark-hpc-developer-kit-sc26/">DGX Spark HPC Developer Kit</a> connects four DGX Sparks directly to their two neighbours in a ring, with no network switch. Can such a ring serve one large model with tensor parallelism across all four Sparks, and how fast is it compared with the usual switched cluster?</li>
+  <li><strong>Why it works.</strong> With tensor parallelism, the Sparks add their partial results together twice per layer in an <em>all-reduce</em>. NCCL, the library that performs it, runs a <em>ring all-reduce</em> in which every Spark sends only to the next Spark in a ring. A physical ring of four cables provides exactly those links. Each Spark sends to its successor over one 200G cable at the same rate it would send to a switch port, so the switch adds nothing to this traffic.</li>
+  <li><strong>What does not work on a ring.</strong> Spark 1 and Spark 3, and Spark 2 and Spark 4, have no cable between them. Anything that needs a Spark to reach the opposite Spark fails: NCCL’s tree all-reduce, and the all-to-all traffic of expert parallelism across Sparks.</li>
+  <li><strong>What it takes.</strong> Four cables, a reboot, the addressing that NVIDIA’s own networking playbook uses, and a block of NCCL environment settings in the serving recipe that keeps NCCL on the ring. <strong>No image is rebuilt, no patched NCCL is loaded and no engine or model code changes:</strong> the NCCL 2.30.7 already inside both tested images has every setting needed.</li>
+  <li><strong>Compared with earlier community approaches.</strong> Earlier switchless setups patch and rebuild NCCL and load it into the container in place of the bundled one, and the first of them used only one PCIe half of each cable, about half of the cable’s speed. Our method uses all four RDMA devices of every Spark, the full speed of each cable, with the NCCL already in the image (Appendix A).</li>
+  <li><strong>Measured</strong> with the same software, images, model files and recipes, ring against a 200 Gb/s switch, median of three rounds:
+    <ul>
+      <li><strong>DeepSeek-V4.1-Flash on vLLM:</strong> time to first token (TTFT) 0.87 / 3.91 / 15.78 s on the ring and 0.89 / 3.92 / 15.94 s through the switch for 1K / 8K / 32K-token prompts. Decode speed differed by 8% or less.</li>
+      <li><strong>GLM-5.3-Flash on SGLang:</strong> TTFT 0.69 / 3.04 / 29.71 s on the ring and 0.68 / 2.99 / 28.51 s through the switch. Decode speed differed by 6% or less.</li>
+      <li><strong>Equivalent link time for a 32K prompt:</strong> the head Spark’s prefill traffic accounted for 1.74 s on the ring and 1.73 s through the switch for DeepSeek, and 1.53 s on both topologies for GLM.</li>
+    </ul>
+  </li>
+  <li><strong>Engine independence.</strong> The change is NCCL settings and host networking only, so it applies to engines that send their cross-node traffic through NCCL and meet the conditions of Section 8.6. Both vLLM and SGLang ran with the same change.</li>
+  <li><strong>When a switch is still needed.</strong> 200 Gb/s links to storage and other systems, expert parallelism across Sparks, or regrouping Sparks between jobs (Section 10).</li>
+  <li><strong>Verdict.</strong> Four DGX Sparks run tensor-parallel inference on a ring of direct cables at speeds comparable to those measured through a 200 Gb/s switch. For TP4 on four Sparks, the switch is not needed.</li>
+</ul><hr />
+<h2 id="1-introduction">
+  
+  
+    <a href="#1-introduction" class="anchor-heading" aria-labelledby="1-introduction"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 1. Introduction
+  
+  
+</h2>
+    
+
+<p>A single DGX Spark holds 128 GB of unified memory. Larger models are served by splitting them across several Sparks connected through their ConnectX-7 network adapters, usually through a switch. With <strong>tensor parallelism</strong>, every layer of the model is split across all the Sparks, so they exchange data many times for every token, and every step of inference waits for the network.</p>
+
+<p>At SC26 NVIDIA announced the <a href="https://blogs.nvidia.com/blog/dgx-spark-hpc-developer-kit-sc26/">DGX Spark HPC Developer Kit</a>: four DGX Sparks, each “connected directly to its two neighbors in a ring” over ConnectX-7, “with no network switch to buy or set up”. NVIDIA’s <a href="https://build.nvidia.com/spark/connect-multiple-sparks/overview">Connect Multiple DGX Sparks</a> playbook documents how to cable and address four Sparks as such a ring. The steps after that are not yet in NVIDIA’s guides: the <a href="https://build.nvidia.com/spark/nccl/overview">NCCL playbook</a> covers three Sparks on a ring and four Sparks through a switch, and the <a href="https://build.nvidia.com/spark/vllm-cluster/overview">vLLM cluster playbook</a> lists a switch as required for four Sparks. This paper covers that remaining part: running tensor-parallel inference across all four Sparks of the ring, and checking what it costs.</p>
+
+<p>At first sight a ring looks slower than a switch. Through a switch every Spark reaches every other Spark directly; on a ring, Spark 1 cannot reach Spark 3. The answer lies in how tensor parallelism uses the network. Our earlier paper, <a href="/papers/dgx-spark-link-speed-tensor-parallel/">Network Link Speed for Tensor-Parallel Inference on DGX Sparks</a>, used one property of NCCL’s ring all-reduce, the idle time between its bursts, to show that a slower link is affordable. This paper uses another property of the same algorithm: every Spark sends only to its neighbour. A ring of cables therefore carries the same traffic as a switch, at the same speed.</p>
+
+<p>Part I (Sections 2–3) explains the network of a DGX Spark, the ring all-reduce and why it maps onto a physical ring, and why NCCL’s tree algorithm cannot be used on it. Part II (Sections 4–5) measures both topologies with two models and two inference engines. Part III (Sections 6–9) builds the ring step by step, from a working switched TP4 deployment to the same deployment without a switch, and back. Sections 10–12 draw the conclusions. Appendix A compares our method with earlier community approaches to switchless Sparks, some of which use only half of each cable’s speed.</p><hr />
+<h1 id="part-i-theory">
+  
+  
+    <a href="#part-i-theory" class="anchor-heading" aria-labelledby="part-i-theory"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Part I: Theory
+  
+  
+</h1>
+    
+<h2 id="2-the-dgx-spark-network">
+  
+  
+    <a href="#2-the-dgx-spark-network" class="anchor-heading" aria-labelledby="2-the-dgx-spark-network"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2. The DGX Spark Network
+  
+  
+</h2>
+    
+<h3 id="21-the-connectx-7-adapter-and-its-two-pcie-links">
+  
+  
+    <a href="#21-the-connectx-7-adapter-and-its-two-pcie-links" class="anchor-heading" aria-labelledby="21-the-connectx-7-adapter-and-its-two-pcie-links"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2.1. The ConnectX-7 adapter and its two PCIe links
+  
+  
+</h3>
+    
+
+<p>Each DGX Spark has a ConnectX-7 network adapter with two QSFP ports, each with a nominal link speed of 200 Gb/s. Seen from the back of a Spark, <strong>port 0</strong> is the one closest to the ordinary RJ45 Ethernet port and <strong>port 1</strong> is the one farther away.</p>
+
+<p>The adapter is connected to the GB10 chip over PCIe Gen5, through two separate links of four lanes (×4) each, and every port is reached over both. Linux sees the adapter once per PCIe link, so each port appears twice, as two network interfaces with an RDMA device each:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Port</th>
+      <th>Network interfaces</th>
+      <th>RDMA devices</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Port 0</td>
+      <td><code class="language-plaintext highlighter-rouge">enp1s0f0np0</code>, <code class="language-plaintext highlighter-rouge">enP2p1s0f0np0</code></td>
+      <td><code class="language-plaintext highlighter-rouge">rocep1s0f0</code>, <code class="language-plaintext highlighter-rouge">roceP2p1s0f0</code></td>
+    </tr>
+    <tr>
+      <td>Port 1</td>
+      <td><code class="language-plaintext highlighter-rouge">enp1s0f1np1</code>, <code class="language-plaintext highlighter-rouge">enP2p1s0f1np1</code></td>
+      <td><code class="language-plaintext highlighter-rouge">rocep1s0f1</code>, <code class="language-plaintext highlighter-rouge">roceP2p1s0f1</code></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>The names can differ between units (one of our switched Sparks shows its RDMA devices as <code class="language-plaintext highlighter-rouge">mlx5_1</code> and <code class="language-plaintext highlighter-rouge">mlx5_3</code>); <code class="language-plaintext highlighter-rouge">ibdev2netdev</code> lists the pairs on each host. One PCIe half carries about <strong>111 Gb/s</strong> on its own, measured with <code class="language-plaintext highlighter-rouge">ib_write_bw</code>; with both halves of a port sending at once, each carries about 98 Gb/s, about <strong>196 Gb/s</strong> per port in each direction. NCCL, the library inference engines use for communication between the Sparks, treats each RDMA device as a separate network path and needs both halves of a port to reach full speed. The traffic itself is RDMA over Ethernet (RoCE v2): the adapters move data directly between the applications’ memory, without the operating system’s network stack.</p>
+<h3 id="22-two-ways-to-connect-four-sparks">
+  
+  
+    <a href="#22-two-ways-to-connect-four-sparks" class="anchor-heading" aria-labelledby="22-two-ways-to-connect-four-sparks"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2.2. Two ways to connect four Sparks
+  
+  
+</h3>
+    
+
+<p>In the usual <strong>switched</strong> cluster (<a href="/papers/dgx-spark-4node-cluster-setup/">DGX Spark 4-Node Cluster Setup</a>), one port of every Spark is cabled to its own 200G switch port, and all four Sparks share one subnet per PCIe half. Every Spark can reach every other Spark directly, at up to about 196 Gb/s.</p>
+
+<p>In the <strong>ring</strong>, both ports of every Spark are used, and no switch is involved. Port 0 of each Spark is cabled to port 1 of the next one, and the last Spark closes the ring back to the first:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Cable</th>
+      <th>From</th>
+      <th>To</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Spark 1, port 0</td>
+      <td>Spark 2, port 1</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Spark 2, port 0</td>
+      <td>Spark 3, port 1</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Spark 3, port 0</td>
+      <td>Spark 4, port 1</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Spark 4, port 0</td>
+      <td>Spark 1, port 1</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>This is the four-Spark “direct ring” of NVIDIA’s <a href="https://build.nvidia.com/spark/connect-multiple-sparks/cable-devices">cabling guide</a>. Each cable is a point-to-point link with two subnets, one per PCIe half, so the ring has eight subnets. Each Spark has all four of its RDMA devices in use: two face the next Spark and two face the previous one.</p>
+
+<p><img src="/papers/dgx-spark-switchless-ring-tensor-parallel/images/topology.png" alt="Four Sparks in a ring, port 0 to the next Spark's port 1, two subnets per cable, and no link between opposite Sparks" width="820" /></p>
+<p><sub><i>Figure 1: The four-Spark ring. Left: cable order and the two subnets of each cable (10.20.x.0/24). The arrows show the direction in which the all-reduce traffic flows. Right: the opposite Sparks have no link between them.</i></sub></p>
+<h3 id="23-what-the-ring-cannot-reach">
+  
+  
+    <a href="#23-what-the-ring-cannot-reach" class="anchor-heading" aria-labelledby="23-what-the-ring-cannot-reach"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 2.3. What the ring cannot reach
+  
+  
+</h3>
+    
+
+<p>Spark 1 and Spark 3, and Spark 2 and Spark 4, have no cable between them. RDMA traffic cannot cross the middle Spark either: RoCE is not routed by the host, and enabling IP forwarding on the Sparks did not make the opposite Spark reachable in our tests. Any operation that needs a Spark to exchange data directly with the opposite Spark therefore fails on the ring, typically as a hang at startup.</p>
+
+<p>Two smaller consequences follow. There is no high-speed subnet that all four Sparks share, so the startup handshake of NCCL and of the inference engine (the <em>bootstrap</em>) runs over the 10GbE management port, <code class="language-plaintext highlighter-rouge">enP7s7</code>, which must connect all four Sparks to one LAN. And a single failed cable breaks the tensor-parallel group, as a failed switch port would.</p><hr />
+<h2 id="3-how-tensor-parallelism-uses-the-network">
+  
+  
+    <a href="#3-how-tensor-parallelism-uses-the-network" class="anchor-heading" aria-labelledby="3-how-tensor-parallelism-uses-the-network"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3. How Tensor Parallelism Uses the Network
+  
+  
+</h2>
+    
+<h3 id="31-partial-results-and-the-all-reduce">
+  
+  
+    <a href="#31-partial-results-and-the-all-reduce" class="anchor-heading" aria-labelledby="31-partial-results-and-the-all-reduce"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3.1. Partial results and the all-reduce
+  
+  
+</h3>
+    
+
+<p>In tensor parallelism with four Sparks (TP4), each split weight matrix is cut into four slices, one per Spark. Twice per layer, after the attention block and after the feed-forward or Mixture-of-Experts block, the four partial results have to be added together before the next layer can start. This is an <strong>all-reduce</strong>: every Spark contributes a block and receives the full sum. Section 3 of the <a href="/papers/dgx-spark-link-speed-tensor-parallel/">link-speed paper</a> works through the block sizes in detail.</p>
+<h3 id="32-the-ring-all-reduce-who-sends-to-whom">
+  
+  
+    <a href="#32-the-ring-all-reduce-who-sends-to-whom" class="anchor-heading" aria-labelledby="32-the-ring-all-reduce-who-sends-to-whom"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3.2. The ring all-reduce: who sends to whom
+  
+  
+</h3>
+    
+
+<p>NCCL’s <strong>ring all-reduce</strong> arranges the Sparks in a logical ring and cuts each block into as many segments as there are Sparks. It runs in two phases. In the first, <em>reduce-scatter</em>, each Spark sends one segment to the next Spark in every step, and the receiving Spark adds it to its own copy of that segment; after three steps each of the four Sparks holds the complete sum of one segment. In the second, <em>all-gather</em>, the finished segments travel around the ring once more until every Spark has the full sum.</p>
+
+<p><img src="/papers/dgx-spark-link-speed-tensor-parallel/images/ring-allreduce-steps.png" alt="Ring all-reduce among four Sparks, step by step: reduce-scatter in three ring steps, then all-gather in three ring steps" width="820" /></p>
+<p><sub><i>Figure 2: Ring all-reduce among four Sparks. In every step, each Spark sends to the next Spark and receives from the previous one.</i></sub></p>
+
+<p>In each of the 2 × (N − 1) = 6 steps, every Spark sends one segment, a quarter of its block, <strong>to the next Spark only</strong>, and receives one from the previous Spark only. Over the whole all-reduce each Spark sends 1.5× its block, the minimum average send volume per rank (<a href="https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf">Patarasuk &amp; Yuan, 2009</a>).</p>
+<h3 id="33-why-the-logical-ring-fits-the-physical-ring">
+  
+  
+    <a href="#33-why-the-logical-ring-fits-the-physical-ring" class="anchor-heading" aria-labelledby="33-why-the-logical-ring-fits-the-physical-ring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3.3. Why the logical ring fits the physical ring
+  
+  
+</h3>
+    
+
+<p>The ring all-reduce never needs a direct link between Spark 1 and Spark 3. Every transfer goes from a Spark to its successor. On the physical ring of Section 2.2, the successor is the Spark at the other end of the cable on port 0, so every transfer of the all-reduce has a direct cable, and the opposite Sparks are never involved.</p>
+
+<p>The amount of data and its speed do not change either. In both topologies each Spark sends 1.5× its block per all-reduce, through one port, at up to about 196 Gb/s. A switch can carry the same logical ring, but it cannot remove a step or reduce the bytes each Spark sends. Each step is one transfer between neighbours, with or without a switch in between, so <strong>for this traffic the switch adds nothing that the cable does not already provide</strong>. Removing it should therefore leave the speed of inference unchanged.</p>
+
+<p>On the ring the traffic also takes a fixed direction. Each Spark sends almost all of it out of port 0, towards the next Spark, and receives it on port 1 (Section 5.4). The opposite direction of each cable stays almost idle.</p>
+<h3 id="34-ring-or-tree-and-why-the-ring-is-forced-here">
+  
+  
+    <a href="#34-ring-or-tree-and-why-the-ring-is-forced-here" class="anchor-heading" aria-labelledby="34-ring-or-tree-and-why-the-ring-is-forced-here"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3.4. Ring or tree, and why the ring is forced here
+  
+  
+</h3>
+    
+
+<p>The ring is not NCCL’s only all-reduce algorithm. Between DGX Sparks, NCCL chooses for every all-reduce between the ring and a <strong>tree</strong>, a <em>double binary tree</em> in which partial sums flow up two trees and the result flows back down (<a href="https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/">NCCL 2.4: double binary trees</a>). It estimates the time of each algorithm as a fixed latency plus the bytes divided by an effective bandwidth, and picks the faster one (<a href="https://developer.nvidia.com/blog/understanding-nccl-tuning-to-accelerate-gpu-to-gpu-communication">Understanding NCCL tuning</a>). The ring needs 2 × (N − 1) steps in sequence, six for four Sparks; a tree needs about 2 × log₂ N, four for four Sparks, but in it some Sparks send more than in a ring. The tree can therefore be faster for small transfers, where fixed delays dominate, and the ring for large ones, where moving the bytes dominates.</p>
+
+<p><img src="/papers/dgx-spark-link-speed-tensor-parallel/images/allreduce-ring-vs-tree.png" alt="Ring and double binary tree all-reduce among four Sparks, with the amount each Spark sends" width="820" /></p>
+<p><sub><i>Figure 3: Ring and tree all-reduce among four Sparks. In the tree, Spark 1 exchanges data with Spark 3, which has no cable to it on the ring.</i></sub></p>
+
+<p>The tree cannot run on the ring. With four Sparks, NCCL’s tree pairs rank 0 with rank 2 (in our launch log: <code class="language-plaintext highlighter-rouge">Trees [0] 2/-1/-1-&gt;0-&gt;-1</code>), and on the ring these two Sparks are the opposite ones. If NCCL sets up the tree connections at startup, the connection to the opposite Spark times out and the launch hangs. NCCL must therefore be limited to the ring (<code class="language-plaintext highlighter-rouge">NCCL_ALGO=Ring</code>) and must not open the tree’s connections at all (Section 8).</p>
+
+<p>Forcing the ring is most likely to affect small transfers. The large prefill transfers, which decide how long a prompt takes, are expected to use the ring anyway; on the switched clusters of the link-speed paper, all Sparks sent the same number of bytes to within 0.02%, consistent with ring traffic. During decode the transfers are small, and there the tree could save two of the six sequential steps of each all-reduce. NCCL still adapts its transfer protocol to the size within the ring: in a GLM-5.3-Flash run, decode transfers of 8–152 KB used the low-latency protocol LL and the prefill transfers SIMPLE, the full-bandwidth protocol.</p>
+<h3 id="35-prefill-and-decode-on-the-ring">
+  
+  
+    <a href="#35-prefill-and-decode-on-the-ring" class="anchor-heading" aria-labelledby="35-prefill-and-decode-on-the-ring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 3.5. Prefill and decode on the ring
+  
+  
+</h3>
+    
+
+<p>As the <a href="/papers/dgx-spark-link-speed-tensor-parallel/">link-speed paper</a> (Section 4) shows, large prefill transfers fill the link in bursts and are <strong>bandwidth-bound</strong>, while the small transfers during decode carry kilobytes per step and are <strong>latency-bound</strong>. On the ring this gives a clear expectation:</p>
+
+<ul>
+  <li><strong>Prefill</strong> sends the same bytes between the same neighbours at the same link speed as through a switch, so the time to first token should not change.</li>
+  <li><strong>Decode</strong> is the only place where a difference could appear, through the forced ring on small transfers (Section 3.4). The switch, on the other hand, adds its own forwarding delay to every transfer, which a direct cable does not have. Any difference should be small, in either direction.</li>
+</ul><hr />
+<h1 id="part-ii-measurement">
+  
+  
+    <a href="#part-ii-measurement" class="anchor-heading" aria-labelledby="part-ii-measurement"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Part II: Measurement
+  
+  
+</h1>
+    
+<h2 id="4-test-design">
+  
+  
+    <a href="#4-test-design" class="anchor-heading" aria-labelledby="4-test-design"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4. Test Design
+  
+  
+</h2>
+    
+<h3 id="41-changing-only-the-topology">
+  
+  
+    <a href="#41-changing-only-the-topology" class="anchor-heading" aria-labelledby="41-changing-only-the-topology"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.1. Changing only the topology
+  
+  
+</h3>
+    
+
+<p>Both topologies were measured on identically configured DGX Sparks with the same software (kernel 6.17.0-1029-nvidia, driver 580.173.02), the same images, the same model files and the same serving recipes apart from the NCCL block of Section 8.1. Before every run, each Spark’s GPU had to reach at least 80 TFLOPS in a BF16 matrix multiplication, and swap was cleared.</p>
+<h3 id="42-setup">
+  
+  
+    <a href="#42-setup" class="anchor-heading" aria-labelledby="42-setup"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.2. Setup
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Systems</td>
+      <td>4× NVIDIA DGX Spark (GB10, 128 GB unified memory), kernel 6.17.0-1029-nvidia, driver 580.173.02</td>
+    </tr>
+    <tr>
+      <td>Ring</td>
+      <td>four QSFP112 direct-attach cables, port 0 → next Spark’s port 1, eight /24 subnets, MTU 9000</td>
+    </tr>
+    <tr>
+      <td>Switch</td>
+      <td>MikroTik CRS804, one 200G port per Spark (port 1 of each Spark), MTU 9000</td>
+    </tr>
+    <tr>
+      <td>Model 1 · engine</td>
+      <td><strong>DeepSeek-V4.1-Flash-1017 · vLLM 0.28.1rc1</strong>, NCCL 2.30.7, multiprocessing launcher (no Ray)</td>
+    </tr>
+    <tr>
+      <td>Model 2 · engine</td>
+      <td><strong>GLM-5.3-Flash (FP8) · SGLang 0.5.22.dev7</strong>, NCCL 2.30.7</td>
+    </tr>
+    <tr>
+      <td>Parallelism</td>
+      <td>TP4: one model instance across all four Sparks</td>
+    </tr>
+    <tr>
+      <td>DeepSeek settings</td>
+      <td>DSpark speculative decoding (5 tokens), up to 8,192 batched tokens per pass, 300K context, up to 8 concurrent requests</td>
+    </tr>
+    <tr>
+      <td>GLM settings</td>
+      <td>DFlash2 speculative decoding (1B draft model, block of 8), Triton attention, FP8 KV cache, 262K context, up to 8 running requests</td>
+    </tr>
+  </tbody>
+</table></div>
+<h3 id="43-test-plan">
+  
+  
+    <a href="#43-test-plan" class="anchor-heading" aria-labelledby="43-test-plan"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.3. Test plan
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Test</th>
+      <th>Requests</th>
+      <th>Prompt → output tokens</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P1</td>
+      <td>1</td>
+      <td>1,024 → 1,024</td>
+      <td>a short prompt</td>
+    </tr>
+    <tr>
+      <td>P2</td>
+      <td>1</td>
+      <td>8,192 → 1,024</td>
+      <td>a typical long prompt</td>
+    </tr>
+    <tr>
+      <td>P3</td>
+      <td>1</td>
+      <td>32,768 → 1,024</td>
+      <td>a long document</td>
+    </tr>
+    <tr>
+      <td>P4</td>
+      <td>4, arriving together</td>
+      <td>4 × 8,192 → 1,024</td>
+      <td>several requests at once</td>
+    </tr>
+    <tr>
+      <td>Short prompts</td>
+      <td>1, 2, 4 and 8 at once, 10 rounds each</td>
+      <td>128 → 128</td>
+      <td>many short chat requests; the most sensitive to the per-step delays of small transfers</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Each of P1–P4 ran one warm-up round, which is not counted, and three measured rounds, with the same fixed prompt set and seed on both topologies. The output was fixed at exactly 1,024 tokens. The short-prompt sweep used the <a href="https://github.com/openzeka/llm-benchmark">LLM Benchmark Tool</a>.</p>
+<h3 id="44-what-was-measured">
+  
+  
+    <a href="#44-what-was-measured" class="anchor-heading" aria-labelledby="44-what-was-measured"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.4. What was measured
+  
+  
+</h3>
+    
+
+<ul>
+  <li><strong>TTFT (time to first token):</strong> from sending a request to receiving its first token. For P4, the time until the last of the four requests receives its first token (<em>last first token</em>).</li>
+  <li><strong>Decode speed:</strong> tokens per second after the first token, per request.</li>
+  <li><strong>Network traffic:</strong> the RDMA counters of the head Spark’s adapter, sampled at millisecond resolution on the same clock as the requests (<a href="https://github.com/openzeka/netinfermon">netinfermon</a> records the same way).</li>
+  <li><strong>Medians:</strong> P1–P4 use three measured rounds. At P4 we report the median round’s last first token and the median per-request decode speed. The short-prompt sweep uses ten rounds per concurrency level.</li>
+</ul><hr />
+<h2 id="5-results-ring-vs-switch">
+  
+  
+    <a href="#5-results-ring-vs-switch" class="anchor-heading" aria-labelledby="5-results-ring-vs-switch"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5. Results: Ring vs Switch
+  
+  
+</h2>
+    
+<h3 id="51-time-to-first-token">
+  
+  
+    <a href="#51-time-to-first-token" class="anchor-heading" aria-labelledby="51-time-to-first-token"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5.1. Time to first token
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>TTFT, median (s)</th>
+      <th>DeepSeek-V4.1-Flash · vLLM, ring</th>
+      <th>DeepSeek-V4.1-Flash · vLLM, switch</th>
+      <th>GLM-5.3-Flash · SGLang, ring</th>
+      <th>GLM-5.3-Flash · SGLang, switch</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P1: 1K</td>
+      <td>0.87</td>
+      <td>0.89</td>
+      <td>0.69</td>
+      <td>0.68</td>
+    </tr>
+    <tr>
+      <td>P2: 8K</td>
+      <td>3.91</td>
+      <td>3.92</td>
+      <td>3.04</td>
+      <td>2.99</td>
+    </tr>
+    <tr>
+      <td>P3: 32K</td>
+      <td>15.78</td>
+      <td>15.94</td>
+      <td>29.71</td>
+      <td>28.51</td>
+    </tr>
+    <tr>
+      <td>P4: 4 × 8K, last first token</td>
+      <td>15.64</td>
+      <td>15.47</td>
+      <td>20.33</td>
+      <td>24.12</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>For single prompts of 1K to 32K tokens, the two topologies stay within 5% of each other for both models, and neither is consistently faster: for DeepSeek the ring was marginally ahead for single prompts and the switch for four prompts at once. P4 for GLM is discussed in Section 5.5.</p>
+
+<p><img src="/papers/dgx-spark-switchless-ring-tensor-parallel/images/ttft.png" alt="Median time to first token, ring and switch, for DeepSeek-V4.1-Flash on vLLM and GLM-5.3-Flash on SGLang" width="820" /></p>
+<p><sub><i>Figure 4: Median time to first token (P4: last first token), ring and switch.</i></sub></p>
+<h3 id="52-decode-speed">
+  
+  
+    <a href="#52-decode-speed" class="anchor-heading" aria-labelledby="52-decode-speed"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5.2. Decode speed
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Decode, median (tokens/s per request)</th>
+      <th>DeepSeek-V4.1-Flash · vLLM, ring</th>
+      <th>DeepSeek-V4.1-Flash · vLLM, switch</th>
+      <th>GLM-5.3-Flash · SGLang, ring</th>
+      <th>GLM-5.3-Flash · SGLang, switch</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P1: 1K</td>
+      <td>33.0</td>
+      <td>34.8</td>
+      <td>34.3</td>
+      <td>34.7</td>
+    </tr>
+    <tr>
+      <td>P2: 8K</td>
+      <td>29.5</td>
+      <td>31.9</td>
+      <td>26.0</td>
+      <td>24.6</td>
+    </tr>
+    <tr>
+      <td>P3: 32K</td>
+      <td>27.9</td>
+      <td>28.6</td>
+      <td>16.5</td>
+      <td>15.8</td>
+    </tr>
+    <tr>
+      <td>P4: 4 × 8K</td>
+      <td>12.9</td>
+      <td>12.6</td>
+      <td>12.1</td>
+      <td>11.5</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p><img src="/papers/dgx-spark-switchless-ring-tensor-parallel/images/decode.png" alt="Median decode speed per request, ring and switch, for DeepSeek-V4.1-Flash on vLLM and GLM-5.3-Flash on SGLang" width="820" /></p>
+<p><sub><i>Figure 5: Median decode speed per request, ring and switch.</i></sub></p>
+
+<p>Decode speed differed by at most 8% for DeepSeek and 6% for GLM. The direction varied with model and prompt; for example, the switch was faster for DeepSeek’s shorter prompts.</p>
+<h3 id="53-short-prompts-at-higher-concurrency">
+  
+  
+    <a href="#53-short-prompts-at-higher-concurrency" class="anchor-heading" aria-labelledby="53-short-prompts-at-higher-concurrency"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5.3. Short prompts at higher concurrency
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>128 → 128 tokens</th>
+      <th>DeepSeek-V4.1-Flash · vLLM, ring</th>
+      <th>DeepSeek-V4.1-Flash · vLLM, switch</th>
+      <th>GLM-5.3-Flash · SGLang, ring</th>
+      <th>GLM-5.3-Flash · SGLang, switch</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1 request: TTFT p50 (ms) / decode (tokens/s)</td>
+      <td>343 / 31.5</td>
+      <td>339 / 32.6</td>
+      <td>377 / 46.6</td>
+      <td>386 / 44.0</td>
+    </tr>
+    <tr>
+      <td>2 requests</td>
+      <td>437 / 21.1</td>
+      <td>440 / 21.7</td>
+      <td>473 / 32.5</td>
+      <td>464 / 30.2</td>
+    </tr>
+    <tr>
+      <td>4 requests</td>
+      <td>619 / 13.0</td>
+      <td>611 / 12.9</td>
+      <td>644 / 19.7</td>
+      <td>680 / 19.2</td>
+    </tr>
+    <tr>
+      <td>8 requests</td>
+      <td>821 / 8.8</td>
+      <td>827 / 8.6</td>
+      <td>938 / 14.6</td>
+      <td>930 / 14.2</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>With 128-token prompts the network carries only small transfers, so this sweep is the most sensitive to the per-step delays of Section 3.4. TTFT agrees within 6% on both models. Decode speed agrees within 5% for DeepSeek; for GLM the ring was up to 8% faster with one and two requests and within 3% with four and eight.</p>
+
+<p><img src="/papers/dgx-spark-switchless-ring-tensor-parallel/images/short-prompts.png" alt="Short-prompt TTFT and decode speed at 1, 2, 4 and 8 concurrent requests, ring and switch" width="820" /></p>
+<p><sub><i>Figure 6: Short prompts (128 → 128 tokens) at 1, 2, 4 and 8 concurrent requests: TTFT p50 (top) and median decode speed per request (bottom), ring and switch.</i></sub></p>
+<h3 id="54-the-traffic-on-the-ring">
+  
+  
+    <a href="#54-the-traffic-on-the-ring" class="anchor-heading" aria-labelledby="54-the-traffic-on-the-ring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5.4. The traffic on the ring
+  
+  
+</h3>
+    
+
+<p>The traffic counters explain why the results agree. The prefill traffic per prompt token was the same on both topologies, 1.29 MB per Spark for DeepSeek and 1.14 MB for GLM, and so was the time it would occupy the link:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Prefill traffic as link time (s)</th>
+      <th>DeepSeek, ring</th>
+      <th>DeepSeek, switch</th>
+      <th>GLM, ring</th>
+      <th>GLM, switch</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P2: 8K</td>
+      <td>0.43</td>
+      <td>0.43</td>
+      <td>0.38</td>
+      <td>0.38</td>
+    </tr>
+    <tr>
+      <td>P3: 32K</td>
+      <td>1.74</td>
+      <td>1.73</td>
+      <td>1.53</td>
+      <td>1.53</td>
+    </tr>
+    <tr>
+      <td>P4: 4 × 8K</td>
+      <td>1.73</td>
+      <td>1.73</td>
+      <td>1.53</td>
+      <td>1.53</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p><em>Equivalent link time: the bits the head Spark sent during prefill, divided by the 195 Gb/s reference rate of the test plan.</em> On both topologies this amounted to only 5–12% of prefill time. GPU computation occupies much of the interval between transfers.</p>
+
+<p>On the ring, the head Spark sent 98.0% (DeepSeek) and 98.7% (GLM) of its bytes out of port 0, split across both PCIe halves, towards the next Spark (Figure 7). Through the switch, the same traffic left port 1, its only connected port. This is the logical ring of Section 3.3 running on the physical one.</p>
+
+<p><img src="/papers/dgx-spark-switchless-ring-tensor-parallel/images/port-share.png" alt="Share of the head Spark's transmitted bytes per port, ring and switch" width="820" /></p>
+<p><sub><i>Figure 7: Share of the head Spark’s transmitted bytes per port over the measured tests P1–P4. On the ring, almost everything leaves port 0, towards the next Spark.</i></sub></p>
+
+<p>The traffic over time looks the same on both topologies (Figure 8): bursts during prefill that reach 170–185 Gb/s in 5 ms windows, separated by gaps in which the GPUs compute, followed by low decode traffic.</p>
+
+<p><img src="/papers/dgx-spark-switchless-ring-tensor-parallel/images/prefill.png" alt="Transmitted traffic of the head Spark during one 8K prompt, ring and switch" width="820" /></p>
+<p><sub><i>Figure 8: Traffic sent by the head Spark during one 8K-token request (DeepSeek-V4.1-Flash, vLLM, P2, first measured round, 5 ms bins), ring above and switch below.</i></sub></p>
+<h3 id="55-where-the-measurement-departs-from-the-expectation">
+  
+  
+    <a href="#55-where-the-measurement-departs-from-the-expectation" class="anchor-heading" aria-labelledby="55-where-the-measurement-departs-from-the-expectation"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 5.5. Where the measurement departs from the expectation
+  
+  
+</h3>
+    
+
+<p>Only one value stands out: GLM’s P4, 20.33 s on the ring and 24.12 s through the switch. The three rounds show why:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>GLM-5.3-Flash · SGLang, P4 last first token (s)</th>
+      <th>Round 1</th>
+      <th>Round 2</th>
+      <th>Round 3</th>
+      <th>Median</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Ring</td>
+      <td>11.9</td>
+      <td>20.3</td>
+      <td>20.5</td>
+      <td>20.33</td>
+    </tr>
+    <tr>
+      <td>Switch</td>
+      <td>11.6</td>
+      <td>24.1</td>
+      <td>24.1</td>
+      <td>24.12</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>On both topologies, the rounds fall into two groups: about 12 s when SGLang processes the four 8K prompts together, and 20–24 s when it takes them in turn while the earlier requests are already decoding. Which of the two happens can depend on how the four requests arrive at the engine’s scheduler. Both topologies had one fast and two slow rounds, and the prefill traffic took the same link time on both (1.53 s), a pattern consistent with scheduling affecting the last first token. DeepSeek on vLLM does not show this pattern; its P4 rounds stayed between 15.3 and 16.1 s on both topologies.</p><hr />
+<h1 id="part-iii-building-the-ring">
+  
+  
+    <a href="#part-iii-building-the-ring" class="anchor-heading" aria-labelledby="part-iii-building-the-ring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Part III: Building the Ring
+  
+  
+</h1>
+    
+<h2 id="6-before-you-recable">
+  
+  
+    <a href="#6-before-you-recable" class="anchor-heading" aria-labelledby="6-before-you-recable"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 6. Before You Recable
+  
+  
+</h2>
+    
+
+<p>Moving a switched TP4 deployment to a ring changes three things: the cables, the host addressing and the NCCL block of the serving recipe. <strong>The image, the model files and the engine settings stay as they are.</strong> Check four things first:</p>
+
+<ul>
+  <li>
+    <p><strong>The NCCL your engine actually loads</strong> must support subnet-aware routing. Launch the switched deployment with <code class="language-plaintext highlighter-rouge">NCCL_DEBUG=INFO</code> and look for the version line; both of our images load <strong>2.30.7</strong>:</p>
+
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>NCCL INFO NCCL version 2.30.7+cuda13.3
+</code></pre></div>    </div>
+
+    <p>Read it from the log only. The image’s <code class="language-plaintext highlighter-rouge">NCCL_VERSION</code> variable and PyTorch’s <code class="language-plaintext highlighter-rouge">torch.cuda.nccl.version()</code> can name a different library than the one loaded: the SGLang image also contains an older 2.28.3, which lacks the setting, but loads 2.30.7. NVIDIA’s NCCL playbook builds 2.31.2 for its three-Spark ring. We have not determined the oldest release that works.</p>
+  </li>
+  <li><strong>Only all-reduce, all-gather and reduce-scatter</strong> may cross the Sparks (Section 8.6). No expert parallelism across Sparks.</li>
+  <li><strong>All four management ports (<code class="language-plaintext highlighter-rouge">enP7s7</code>) on one LAN</strong>, with SSH from Spark 1 to the others as a sudo-capable user.</li>
+  <li><strong>Four QSFP112 direct-attach cables</strong> from NVIDIA’s <a href="https://build.nvidia.com/spark/connect-multiple-sparks/cable-devices">approved list</a>, and a backup of <code class="language-plaintext highlighter-rouge">/etc/netplan/</code> on every Spark.</li>
+</ul>
+<h2 id="7-building-the-ring-step-by-step">
+  
+  
+    <a href="#7-building-the-ring-step-by-step" class="anchor-heading" aria-labelledby="7-building-the-ring-step-by-step"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7. Building the Ring Step by Step
+  
+  
+</h2>
+    
+<h3 id="71-cable-and-reboot">
+  
+  
+    <a href="#71-cable-and-reboot" class="anchor-heading" aria-labelledby="71-cable-and-reboot"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.1. Cable and reboot
+  
+  
+</h3>
+    
+
+<ol>
+  <li>Stop the inference service on all four Sparks.</li>
+  <li>Number the Sparks 1 to 4. Spark 1 is the head node.</li>
+  <li>Connect <strong>port 0 of each Spark to port 1 of the next</strong>, and Spark 4’s port 0 back to Spark 1’s port 1 (table in Section 2.2). Port 0 is the one next to the RJ45 port.</li>
+  <li><strong>Reboot all four Sparks with every cable in place.</strong> A port that gets its cable while the Spark is running sends at only about 13 Gb/s until the next reboot.</li>
+</ol>
+<h3 id="72-address-the-ring">
+  
+  
+    <a href="#72-address-the-ring" class="anchor-heading" aria-labelledby="72-address-the-ring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.2. Address the ring
+  
+  
+</h3>
+    
+
+<p>On Spark 1, with the four management addresses in cable order:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/eugr/spark-vllm-docker.git
+<span class="nb">cd </span>spark-vllm-docker
+./setup-cluster.sh &lt;spark1&gt; &lt;spark2&gt; &lt;spark3&gt; &lt;spark4&gt; <span class="nt">--topology</span> ring <span class="nt">--dry-run</span>
+./setup-cluster.sh &lt;spark1&gt; &lt;spark2&gt; &lt;spark3&gt; &lt;spark4&gt; <span class="nt">--topology</span> ring <span class="nt">--yes</span>
+./setup-cluster.sh <span class="nt">--doctor</span> <span class="nt">--dry-run</span>
+</code></pre></div></div>
+
+<p>The first command only shows the plan. The second writes eight /24 subnets from 10.20.0.0/16, two per cable, to <code class="language-plaintext highlighter-rouge">/etc/netplan/98-spark-vllm-docker.yaml</code> on every Spark and sets up passwordless SSH between them. The third must end with all checks passed; if it fails, the Sparks were probably listed out of cable order. This is the same helper that NVIDIA’s <a href="https://build.nvidia.com/spark/connect-multiple-sparks/overview">manual setup</a> uses. We used commit <code class="language-plaintext highlighter-rouge">e8969e2</code>, which sets MTU 9000 on the ConnectX-7 interfaces by default, and measured everything at MTU 9000. NVIDIA’s playbook uses <code class="language-plaintext highlighter-rouge">--mtu 1500</code> for rings.</p>
+
+<p><strong>Why use jumbo frames here?</strong> On a clean point-to-point cable, a larger RoCE payload lets the adapter carry a long prefill transfer in fewer packets. That reduces the header bytes per useful byte and the packet rate the adapter must sustain. Ethernet MTU 9000 gives the ConnectX-7 room for a <a href="https://docs.nvidia.com/holoscan/sensor-bridge/support/notes">RoCE path MTU</a> of up to 4,096 bytes, which <code class="language-plaintext highlighter-rouge">ibv_devinfo</code> reports as the active MTU on our Sparks. A short message that already fits in one packet gains nothing from the packet-count reduction. We verified jumbo connectivity across all eight ring subnets, measured about 196 Gb/s in one direction on a cable, and served both models with this setting, a working jumbo-frame configuration beyond the playbook’s 1500-byte example.</p>
+<h3 id="73-check-the-links">
+  
+  
+    <a href="#73-check-the-links" class="anchor-heading" aria-labelledby="73-check-the-links"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 7.3. Check the links
+  
+  
+</h3>
+    
+
+<p>Test each cable with both PCIe halves at once. For cable 1 (Spark 1 → Spark 2), on <strong>Spark 2</strong>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ip <span class="nt">-4</span> <span class="nt">-br</span> addr show | <span class="nb">grep </span>np1          <span class="c"># note the two port-1 addresses</span>
+ib_write_bw <span class="nt">-d</span> rocep1s0f1   <span class="nt">-x</span> 3 <span class="nt">-q</span> 4 <span class="nt">-s</span> 1048576 <span class="nt">-D</span> 8 <span class="nt">--report_gbits</span> <span class="nt">-p</span> 18515 &amp;
+ib_write_bw <span class="nt">-d</span> roceP2p1s0f1 <span class="nt">-x</span> 3 <span class="nt">-q</span> 4 <span class="nt">-s</span> 1048576 <span class="nt">-D</span> 8 <span class="nt">--report_gbits</span> <span class="nt">-p</span> 18516 &amp;
+</code></pre></div></div>
+
+<p>then on <strong>Spark 1</strong>, with Spark 2’s addresses:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ib_write_bw <span class="nt">-d</span> rocep1s0f0   <span class="nt">-x</span> 3 <span class="nt">-q</span> 4 <span class="nt">-s</span> 1048576 <span class="nt">-D</span> 8 <span class="nt">--report_gbits</span> <span class="nt">-p</span> 18515 &lt;spark2-enp1s0f1np1-address&gt; &amp;
+ib_write_bw <span class="nt">-d</span> roceP2p1s0f0 <span class="nt">-x</span> 3 <span class="nt">-q</span> 4 <span class="nt">-s</span> 1048576 <span class="nt">-D</span> 8 <span class="nt">--report_gbits</span> <span class="nt">-p</span> 18516 &lt;spark2-enP2p1s0f1np1-address&gt;
+</code></pre></div></div>
+
+<p>Each half should report about <strong>98 Gb/s</strong>, about 196 Gb/s per cable. Repeat for cables 2–4. Check the RDMA device names with <code class="language-plaintext highlighter-rouge">ibdev2netdev</code> first; they can differ between units, and so can the GID index (<code class="language-plaintext highlighter-rouge">-x 3</code> here: the IPv4 RoCE v2 entry).</p>
+<h2 id="8-running-the-model-on-the-ring">
+  
+  
+    <a href="#8-running-the-model-on-the-ring" class="anchor-heading" aria-labelledby="8-running-the-model-on-the-ring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8. Running the Model on the Ring
+  
+  
+</h2>
+    
+<h3 id="81-the-nccl-block">
+  
+  
+    <a href="#81-the-nccl-block" class="anchor-heading" aria-labelledby="81-the-nccl-block"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.1. The NCCL block
+  
+  
+</h3>
+    
+
+<p>In a switched recipe, <strong>replace the NCCL, Gloo and socket-interface lines that select the network paths with this block in the recipe’s <code class="language-plaintext highlighter-rouge">env</code> section.</strong> Preserve the remaining model- and engine-specific settings.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="na">NCCL_NET</span><span class="pi">:</span> <span class="s">IB</span>
+  <span class="na">NCCL_IB_DISABLE</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0'</span>
+  <span class="na">NCCL_IB_HCA</span><span class="pi">:</span> <span class="s">rocep1s0f0,roceP2p1s0f0,rocep1s0f1,roceP2p1s0f1</span>
+  <span class="na">NCCL_IB_ROCE_VERSION_NUM</span><span class="pi">:</span> <span class="s1">'</span><span class="s">2'</span>
+  <span class="na">NCCL_IB_ADDR_FAMILY</span><span class="pi">:</span> <span class="s">AF_INET</span>
+  <span class="na">NCCL_NET_PLUGIN</span><span class="pi">:</span> <span class="s">none</span>
+  <span class="na">NCCL_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s">enP7s7</span>
+  <span class="na">GLOO_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s">enP7s7</span>
+  <span class="na">TP_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s">enP7s7</span>
+  <span class="na">NCCL_NVLS_ENABLE</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0'</span>
+  <span class="na">NCCL_CROSS_NIC</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_IB_MERGE_NICS</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0'</span>
+  <span class="na">NCCL_IB_SUBNET_AWARE_ROUTING</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_ALGO</span><span class="pi">:</span> <span class="s">Ring</span>
+  <span class="na">NCCL_CUMEM_ENABLE</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_RUNTIME_CONNECT</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_IGNORE_CPU_AFFINITY</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_DEBUG</span><span class="pi">:</span> <span class="s">INFO</span>
+  <span class="na">NCCL_DEBUG_SUBSYS</span><span class="pi">:</span> <span class="s">INIT,NET</span>
+</code></pre></div></div>
+
+<p>For SGLang, also set <code class="language-plaintext highlighter-rouge">MN_IF_NAME: enP7s7</code>. Remove any other <code class="language-plaintext highlighter-rouge">NCCL_IB_*</code> lines of the switched recipe that this block does not set, such as a fixed <code class="language-plaintext highlighter-rouge">NCCL_IB_GID_INDEX</code> or <code class="language-plaintext highlighter-rouge">NCCL_IB_ADDR_RANGE</code>.</p>
+<h3 id="82-full-recipe-deepseek-v41-flash-on-vllm">
+  
+  
+    <a href="#82-full-recipe-deepseek-v41-flash-on-vllm" class="anchor-heading" aria-labelledby="82-full-recipe-deepseek-v41-flash-on-vllm"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.2. Full recipe: DeepSeek-V4.1-Flash on vLLM
+  
+  
+</h3>
+    
+
+<p>The complete ring recipe used in this paper, for the <a href="https://github.com/spark-arena/sparkrun">sparkrun</a> launcher. The image <code class="language-plaintext highlighter-rouge">vllm-dsv41</code> is the vLLM image of the switched deployment, unchanged; use your own.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">recipe_version</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+<span class="na">model</span><span class="pi">:</span> <span class="s">deepseek-ai/DeepSeek-V4.1-Flash-1017</span>
+<span class="na">runtime</span><span class="pi">:</span> <span class="s">vllm-distributed</span>
+<span class="na">min_nodes</span><span class="pi">:</span> <span class="m">4</span>
+<span class="na">container</span><span class="pi">:</span> <span class="s">vllm-dsv41:latest</span>
+<span class="na">defaults</span><span class="pi">:</span>
+  <span class="na">port</span><span class="pi">:</span> <span class="m">8000</span>
+  <span class="na">host</span><span class="pi">:</span> <span class="s">0.0.0.0</span>
+  <span class="na">tensor_parallel</span><span class="pi">:</span> <span class="m">4</span>
+  <span class="na">gpu_memory_utilization</span><span class="pi">:</span> <span class="m">0.80</span>
+  <span class="na">max_model_len</span><span class="pi">:</span> <span class="m">300000</span>
+  <span class="na">max_num_seqs</span><span class="pi">:</span> <span class="m">8</span>
+  <span class="na">max_num_batched_tokens</span><span class="pi">:</span> <span class="m">8192</span>
+  <span class="na">block_size</span><span class="pi">:</span> <span class="m">128</span>
+  <span class="na">served_model_name</span><span class="pi">:</span> <span class="s">deepseek-v4.1-flash-1017</span>
+<span class="na">env</span><span class="pi">:</span>
+  <span class="na">NCCL_NET</span><span class="pi">:</span> <span class="s">IB</span>
+  <span class="na">NCCL_IB_DISABLE</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0'</span>
+  <span class="na">NCCL_IB_HCA</span><span class="pi">:</span> <span class="s">rocep1s0f0,roceP2p1s0f0,rocep1s0f1,roceP2p1s0f1</span>
+  <span class="na">NCCL_IB_ROCE_VERSION_NUM</span><span class="pi">:</span> <span class="s1">'</span><span class="s">2'</span>
+  <span class="na">NCCL_IB_ADDR_FAMILY</span><span class="pi">:</span> <span class="s">AF_INET</span>
+  <span class="na">NCCL_NET_PLUGIN</span><span class="pi">:</span> <span class="s">none</span>
+  <span class="na">NCCL_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s">enP7s7</span>
+  <span class="na">GLOO_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s">enP7s7</span>
+  <span class="na">TP_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s">enP7s7</span>
+  <span class="na">NCCL_NVLS_ENABLE</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0'</span>
+  <span class="na">NCCL_CROSS_NIC</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_IB_MERGE_NICS</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0'</span>
+  <span class="na">NCCL_IB_SUBNET_AWARE_ROUTING</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_ALGO</span><span class="pi">:</span> <span class="s">Ring</span>
+  <span class="na">NCCL_CUMEM_ENABLE</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_RUNTIME_CONNECT</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_IGNORE_CPU_AFFINITY</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">NCCL_DEBUG</span><span class="pi">:</span> <span class="s">INFO</span>
+  <span class="na">NCCL_DEBUG_SUBSYS</span><span class="pi">:</span> <span class="s">INIT,NET</span>
+  <span class="na">DSV41_ENGRAM_DISK</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">DSV41_ENGRAM_DISK_THREADS</span><span class="pi">:</span> <span class="s1">'</span><span class="s">32'</span>
+  <span class="na">DSV41_ENGRAM_DISK_CHUNK</span><span class="pi">:</span> <span class="s1">'</span><span class="s">16'</span>
+  <span class="na">VLLM_USE_BREAKABLE_CUDAGRAPH</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">MAX_JOBS</span><span class="pi">:</span> <span class="s1">'</span><span class="s">2'</span>
+  <span class="na">FLASHINFER_NVCC_THREADS</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">VLLM_USE_FLASHINFER_SAMPLER</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0'</span>
+  <span class="na">OMP_NUM_THREADS</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">HF_HUB_OFFLINE</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">TRANSFORMERS_OFFLINE</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">VLLM_ENGINE_READY_TIMEOUT_S</span><span class="pi">:</span> <span class="s1">'</span><span class="s">3600'</span>
+  <span class="na">PYTORCH_CUDA_ALLOC_CONF</span><span class="pi">:</span> <span class="s">expandable_segments:True</span>
+  <span class="na">VLLM_USE_RUST_FRONTEND</span><span class="pi">:</span> <span class="s1">'</span><span class="s">0'</span>
+  <span class="na">VLLM_HAS_FLASHINFER_CUBIN</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+  <span class="na">TORCH_CUDA_ARCH_LIST</span><span class="pi">:</span> <span class="s">12.1a</span>
+  <span class="na">FLASHINFER_CUDA_ARCH_LIST</span><span class="pi">:</span> <span class="s">12.1a</span>
+  <span class="na">FLASHINFER_DISABLE_VERSION_CHECK</span><span class="pi">:</span> <span class="s1">'</span><span class="s">1'</span>
+<span class="na">command</span><span class="pi">:</span> <span class="pi">|</span>
+  <span class="s">vllm serve {model} \</span>
+    <span class="s">--served-model-name {served_model_name} \</span>
+    <span class="s">--host {host} --port {port} \</span>
+    <span class="s">--trust-remote-code \</span>
+    <span class="s">--tensor-parallel-size {tensor_parallel} \</span>
+    <span class="s">--gpu-memory-utilization {gpu_memory_utilization} \</span>
+    <span class="s">--max-model-len {max_model_len} \</span>
+    <span class="s">--max-num-seqs {max_num_seqs} \</span>
+    <span class="s">--max-num-batched-tokens {max_num_batched_tokens} \</span>
+    <span class="s">--block-size {block_size} \</span>
+    <span class="s">--engram-config '{{"cpu_offload": false}}' \</span>
+    <span class="s">--default-chat-template-kwargs '{{"thinking": false}}' \</span>
+    <span class="s">--tool-call-parser deepseek_v41 \</span>
+    <span class="s">--enable-auto-tool-choice \</span>
+    <span class="s">--reasoning-parser deepseek_v41 \</span>
+    <span class="s">--limit-mm-per-prompt '{{"image":4}}' \</span>
+    <span class="s">--mm-processor-cache-gb 1 \</span>
+    <span class="s">--speculative-config '{{"method":"dspark","num_speculative_tokens":5,"draft_sample_method":"probabilistic","rejection_sample_method":"block","enable_adaptive_verification":false}}' \</span>
+    <span class="s">--compilation-config '{{"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[5,6,10,12,15,18,20,24,25,30,35,36,40,42,48]}}' \</span>
+    <span class="s">--distributed-executor-backend mp</span>
+</code></pre></div></div>
+
+<p>Save it as <code class="language-plaintext highlighter-rouge">deepseek-v4.1-flash-ring.yaml</code> on Spark 1 and launch it with the management addresses, head first:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sparkrun run deepseek-v4.1-flash-ring.yaml <span class="nt">--hosts</span> &lt;spark1&gt;,&lt;spark2&gt;,&lt;spark3&gt;,&lt;spark4&gt;
+</code></pre></div></div>
+<h3 id="83-full-recipe-glm-53-flash-on-sglang">
+  
+  
+    <a href="#83-full-recipe-glm-53-flash-on-sglang" class="anchor-heading" aria-labelledby="83-full-recipe-glm-53-flash-on-sglang"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.3. Full recipe: GLM-5.3-Flash on SGLang
+  
+  
+</h3>
+    
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">pre_exec</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s2">"</span><span class="s">sed</span><span class="nv"> </span><span class="s">-i</span><span class="nv"> </span><span class="s">'s/aux_hidden_state</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">hidden_states</span><span class="nv"> </span><span class="s">+</span><span class="nv"> </span><span class="s">residual$/aux_hidden_state</span><span class="nv"> </span><span class="s">=</span><span class="nv"> </span><span class="s">hidden_states</span><span class="nv"> </span><span class="s">+</span><span class="nv"> </span><span class="s">residual</span><span class="nv"> </span><span class="s">if</span><span class="nv"> </span><span class="s">residual</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">not</span><span class="nv"> </span><span class="s">None</span><span class="nv"> </span><span class="s">else</span><span class="nv"> </span><span class="s">hidden_states/'</span><span class="nv"> </span><span class="s">/opt/sglang/lib/python3.12/site-packages/sglang/srt/models/glm5_next.py"</span>
+  <span class="pi">-</span> <span class="s2">"</span><span class="s">grep</span><span class="nv"> </span><span class="s">-q</span><span class="nv"> </span><span class="s">'residual</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">not</span><span class="nv"> </span><span class="s">None</span><span class="nv"> </span><span class="s">else</span><span class="nv"> </span><span class="s">hidden_states'</span><span class="nv"> </span><span class="s">/opt/sglang/lib/python3.12/site-packages/sglang/srt/models/glm5_next.py"</span>
+<span class="na">recipe_version</span><span class="pi">:</span> <span class="s2">"</span><span class="s">2"</span>
+<span class="na">model</span><span class="pi">:</span> <span class="s">zai-org/GLM-5.3-Flash</span>
+<span class="na">runtime</span><span class="pi">:</span> <span class="s">sglang</span>
+<span class="na">container</span><span class="pi">:</span> <span class="s">sglang-glm53-dflash2:pr36708</span>
+<span class="na">min_nodes</span><span class="pi">:</span> <span class="m">4</span>
+<span class="na">max_nodes</span><span class="pi">:</span> <span class="m">4</span>
+<span class="na">defaults</span><span class="pi">:</span>
+  <span class="na">port</span><span class="pi">:</span> <span class="m">8000</span>
+  <span class="na">host</span><span class="pi">:</span> <span class="s">0.0.0.0</span>
+  <span class="na">tensor_parallel</span><span class="pi">:</span> <span class="m">4</span>
+  <span class="na">gpu_memory_utilization</span><span class="pi">:</span> <span class="m">0.80</span>
+  <span class="na">max_model_len</span><span class="pi">:</span> <span class="m">262144</span>
+  <span class="na">max_running_requests</span><span class="pi">:</span> <span class="m">8</span>
+  <span class="na">served_model_name</span><span class="pi">:</span> <span class="s">glm-5.3-flash</span>
+  <span class="na">attention_backend</span><span class="pi">:</span> <span class="s">triton</span>
+  <span class="na">cuda_graph_backend_decode</span><span class="pi">:</span> <span class="s">disabled</span>
+  <span class="na">cuda_graph_max_bs_decode</span><span class="pi">:</span> <span class="m">16</span>
+  <span class="na">speculative_dflash_block_size</span><span class="pi">:</span> <span class="m">8</span>
+  <span class="na">kv_cache_dtype</span><span class="pi">:</span> <span class="s">fp8_e4m3</span>
+  <span class="na">reasoning_parser</span><span class="pi">:</span> <span class="s">glm45</span>
+  <span class="na">tool_call_parser</span><span class="pi">:</span> <span class="s">glm47</span>
+  <span class="na">speculative_algorithm</span><span class="pi">:</span> <span class="s">DFLASH</span>
+  <span class="na">speculative_draft_model_path</span><span class="pi">:</span> <span class="s">incoai/GLM-5.3-Flash-DFlash2</span>
+  <span class="na">speculative_draft_attention_backend</span><span class="pi">:</span> <span class="s">fa4</span>
+<span class="na">env</span><span class="pi">:</span>
+  <span class="na">HF_HUB_OFFLINE</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1"</span>
+  <span class="na">TRANSFORMERS_OFFLINE</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1"</span>
+  <span class="na">PYTORCH_CUDA_ALLOC_CONF</span><span class="pi">:</span> <span class="s2">"</span><span class="s">expandable_segments:True"</span>
+  <span class="na">TORCH_CUDA_ARCH_LIST</span><span class="pi">:</span> <span class="s2">"</span><span class="s">12.1a"</span>
+  <span class="na">CUTE_DSL_ARCH</span><span class="pi">:</span> <span class="s2">"</span><span class="s">sm_121a"</span>
+  <span class="na">NCCL_NET</span><span class="pi">:</span> <span class="s2">"</span><span class="s">IB"</span>
+  <span class="na">NCCL_IB_DISABLE</span><span class="pi">:</span> <span class="s2">"</span><span class="s">0"</span>
+  <span class="na">NCCL_IB_HCA</span><span class="pi">:</span> <span class="s2">"</span><span class="s">rocep1s0f0,roceP2p1s0f0,rocep1s0f1,roceP2p1s0f1"</span>
+  <span class="na">NCCL_IB_ROCE_VERSION_NUM</span><span class="pi">:</span> <span class="s2">"</span><span class="s">2"</span>
+  <span class="na">NCCL_IB_ADDR_FAMILY</span><span class="pi">:</span> <span class="s2">"</span><span class="s">AF_INET"</span>
+  <span class="na">NCCL_NET_PLUGIN</span><span class="pi">:</span> <span class="s2">"</span><span class="s">none"</span>
+  <span class="na">NCCL_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s2">"</span><span class="s">enP7s7"</span>
+  <span class="na">GLOO_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s2">"</span><span class="s">enP7s7"</span>
+  <span class="na">TP_SOCKET_IFNAME</span><span class="pi">:</span> <span class="s2">"</span><span class="s">enP7s7"</span>
+  <span class="na">MN_IF_NAME</span><span class="pi">:</span> <span class="s2">"</span><span class="s">enP7s7"</span>
+  <span class="na">NCCL_NVLS_ENABLE</span><span class="pi">:</span> <span class="s2">"</span><span class="s">0"</span>
+  <span class="na">NCCL_CROSS_NIC</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1"</span>
+  <span class="na">NCCL_IB_MERGE_NICS</span><span class="pi">:</span> <span class="s2">"</span><span class="s">0"</span>
+  <span class="na">NCCL_IB_SUBNET_AWARE_ROUTING</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1"</span>
+  <span class="na">NCCL_MAX_NCHANNELS</span><span class="pi">:</span> <span class="s2">"</span><span class="s">4"</span>
+  <span class="na">NCCL_MIN_NCHANNELS</span><span class="pi">:</span> <span class="s2">"</span><span class="s">4"</span>
+  <span class="na">NCCL_IGNORE_CPU_AFFINITY</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1"</span>
+  <span class="na">NCCL_ALGO</span><span class="pi">:</span> <span class="s2">"</span><span class="s">Ring"</span>
+  <span class="na">NCCL_CUMEM_ENABLE</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1"</span>
+  <span class="na">NCCL_RUNTIME_CONNECT</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1"</span>
+  <span class="na">NCCL_DEBUG</span><span class="pi">:</span> <span class="s2">"</span><span class="s">INFO"</span>
+  <span class="na">NCCL_DEBUG_SUBSYS</span><span class="pi">:</span> <span class="s2">"</span><span class="s">INIT,NET"</span>
+<span class="na">command</span><span class="pi">:</span> <span class="pi">|</span>
+  <span class="s">python3 -m sglang.launch_server \</span>
+    <span class="s">--model-path {model} \</span>
+    <span class="s">--served-model-name {served_model_name} \</span>
+    <span class="s">--host {host} --port {port} \</span>
+    <span class="s">--trust-remote-code \</span>
+    <span class="s">--tp-size {tensor_parallel} \</span>
+    <span class="s">--attention-backend {attention_backend} \</span>
+    <span class="s">--cuda-graph-backend-decode {cuda_graph_backend_decode} \</span>
+    <span class="s">--cuda-graph-max-bs-decode {cuda_graph_max_bs_decode} \</span>
+    <span class="s">--mem-fraction-static {gpu_memory_utilization} \</span>
+    <span class="s">--context-length {max_model_len} \</span>
+    <span class="s">--max-running-requests {max_running_requests} \</span>
+    <span class="s">--kv-cache-dtype {kv_cache_dtype} \</span>
+    <span class="s">--speculative-algorithm {speculative_algorithm} \</span>
+    <span class="s">--speculative-draft-model-path {speculative_draft_model_path} \</span>
+    <span class="s">--speculative-dflash-block-size {speculative_dflash_block_size} \</span>
+    <span class="s">--speculative-draft-attention-backend {speculative_draft_attention_backend} \</span>
+    <span class="s">--tool-call-parser {tool_call_parser} \</span>
+    <span class="s">--reasoning-parser {reasoning_parser}</span>
+</code></pre></div></div>
+
+<p>Save it as <code class="language-plaintext highlighter-rouge">glm-5.3-flash-ring.yaml</code> and launch it the same way. The <code class="language-plaintext highlighter-rouge">pre_exec</code> lines fix an issue between this SGLang build and GLM-5.3-Flash’s speculative decoding; they are part of the switched recipe as well and have nothing to do with the ring. This recipe also keeps four NCCL channels from the switched one.</p>
+<h3 id="84-check-the-launch">
+  
+  
+    <a href="#84-check-the-launch" class="anchor-heading" aria-labelledby="84-check-the-launch"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.4. Check the launch
+  
+  
+</h3>
+    
+
+<p>On Spark 1:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">c</span><span class="o">=</span><span class="si">$(</span>docker ps <span class="nt">--format</span> <span class="s1">'{{.Names}}'</span> | <span class="nb">grep </span>sparkrun | <span class="nb">head</span> <span class="nt">-1</span><span class="si">)</span>
+docker <span class="nb">exec</span> <span class="nv">$c</span> <span class="nb">grep</span> <span class="nt">-E</span> <span class="s2">"NCCL version|NET/IB : Using|Init COMPLETE|ibv_modify_qp"</span> /tmp/sparkrun_serve.log
+</code></pre></div></div>
+
+<p>Expect the NCCL version, <code class="language-plaintext highlighter-rouge">NET/IB : Using</code> with all four RDMA devices and the handshake on <code class="language-plaintext highlighter-rouge">enP7s7</code>, <code class="language-plaintext highlighter-rouge">Init COMPLETE</code>, and no <code class="language-plaintext highlighter-rouge">ibv_modify_qp</code> lines. A launch that hangs after initialisation with <code class="language-plaintext highlighter-rouge">ibv_modify_qp</code> timeouts can indicate that NCCL is trying to reach the opposite Spark: check that <code class="language-plaintext highlighter-rouge">NCCL_ALGO</code>, <code class="language-plaintext highlighter-rouge">NCCL_CUMEM_ENABLE</code> and <code class="language-plaintext highlighter-rouge">NCCL_RUNTIME_CONNECT</code> reached the container. Then send a test request.</p>
+<h3 id="85-what-each-setting-does">
+  
+  
+    <a href="#85-what-each-setting-does" class="anchor-heading" aria-labelledby="85-what-each-setting-does"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.5. What each setting does
+  
+  
+</h3>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Value</th>
+      <th>What it does</th>
+      <th>Without it</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_IB_HCA</code></td>
+      <td>all four RDMA devices</td>
+      <td>Lets NCCL use both halves of both cables</td>
+      <td>Only one cable, or one half of each cable, is used</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_IB_SUBNET_AWARE_ROUTING</code></td>
+      <td><code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>For each peer, uses the local device on the peer’s subnet, that is, the cable that leads to it</td>
+      <td>NCCL can pair devices with no cable between them</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_IB_MERGE_NICS</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0</code></td>
+      <td>Keeps the two PCIe halves as separate devices</td>
+      <td>Merged devices span subnets that lead to different neighbours; the first all-reduce can hang</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_CROSS_NIC</code></td>
+      <td><code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>Lets the ring send on one device and receive on another (port 0 out, port 1 in)</td>
+      <td>The ring may not match the cabling</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_ALGO</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Ring</code></td>
+      <td>Uses only the ring all-reduce</td>
+      <td>NCCL may pick the tree, which needs the opposite Spark</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_CUMEM_ENABLE</code>, <code class="language-plaintext highlighter-rouge">NCCL_RUNTIME_CONNECT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">1</code>, <code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>Connects peers only when an operation first needs them</td>
+      <td>NCCL connects every algorithm’s peers at startup, including the tree’s opposite Spark, and the launch hangs</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_IB_ROCE_VERSION_NUM</code>, <code class="language-plaintext highlighter-rouge">NCCL_IB_ADDR_FAMILY</code></td>
+      <td><code class="language-plaintext highlighter-rouge">2</code>, <code class="language-plaintext highlighter-rouge">AF_INET</code></td>
+      <td>Picks each device’s RoCE v2 IPv4 address instead of a fixed GID index</td>
+      <td>A fixed index can point at the wrong address on some devices</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_SOCKET_IFNAME</code>, <code class="language-plaintext highlighter-rouge">GLOO_SOCKET_IFNAME</code>, <code class="language-plaintext highlighter-rouge">TP_SOCKET_IFNAME</code></td>
+      <td><code class="language-plaintext highlighter-rouge">enP7s7</code></td>
+      <td>Runs the startup handshake over the management LAN</td>
+      <td>No ConnectX-7 subnet reaches all four Sparks</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_NET</code>, <code class="language-plaintext highlighter-rouge">NCCL_IB_DISABLE</code>, <code class="language-plaintext highlighter-rouge">NCCL_NET_PLUGIN</code></td>
+      <td><code class="language-plaintext highlighter-rouge">IB</code>, <code class="language-plaintext highlighter-rouge">0</code>, <code class="language-plaintext highlighter-rouge">none</code></td>
+      <td>Uses NCCL’s built-in RDMA transport</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NCCL_DEBUG</code>, <code class="language-plaintext highlighter-rouge">NCCL_DEBUG_SUBSYS</code></td>
+      <td><code class="language-plaintext highlighter-rouge">INFO</code>, <code class="language-plaintext highlighter-rouge">INIT,NET</code></td>
+      <td>Logs the version and the device used for each peer</td>
+      <td>Logging only</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>The lazy-connection pair matters most. The sparkrun launcher sets <code class="language-plaintext highlighter-rouge">NCCL_CUMEM_ENABLE=0</code> for both vLLM and SGLang, harmless on a switch; on the ring it makes NCCL open the tree’s connection to the opposite Spark at startup even with <code class="language-plaintext highlighter-rouge">NCCL_ALGO=Ring</code>. The recipe’s value overrides the launcher; with another launcher, check what it sets. <code class="language-plaintext highlighter-rouge">NCCL_IGNORE_CPU_AFFINITY</code> and <code class="language-plaintext highlighter-rouge">NCCL_NVLS_ENABLE</code> came from the switched recipes; their effect on the ring was not isolated.</p>
+<h3 id="86-which-engines-and-images-this-applies-to">
+  
+  
+    <a href="#86-which-engines-and-images-this-applies-to" class="anchor-heading" aria-labelledby="86-which-engines-and-images-this-applies-to"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 8.6. Which engines and images this applies to
+  
+  
+</h3>
+    
+
+<p>The ring changes the host network and NCCL’s environment, not the engine, so it applies to any engine and image in which:</p>
+
+<ol>
+  <li>the cross-node collectives go through NCCL, as in multi-node vLLM and SGLang (<a href="https://github.com/vllm-project/vllm/blob/main/vllm/distributed/device_communicators/custom_all_reduce.py">vLLM</a>, <a href="https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/distributed/parallel_state.py">SGLang</a>);</li>
+  <li>the NCCL actually loaded supports subnet-aware routing (Section 6);</li>
+  <li>the launcher lets the recipe set NCCL’s environment;</li>
+  <li>only all-reduce, all-gather and reduce-scatter cross the Sparks; serve Mixture-of-Experts models with plain tensor parallelism, as both tested models were.</li>
+</ol>
+
+<p>We tested two engines on purpose, vLLM for DeepSeek-V4.1-Flash and SGLang for GLM-5.3-Flash, each in its own unchanged image, with only the NCCL block changed. Nothing in these conditions is specific to an engine or a launcher. An engine started with MPI, such as TensorRT-LLM, also runs MPI’s own handshake, which has to use the management LAN as well (<code class="language-plaintext highlighter-rouge">OMPI_MCA_btl_tcp_if_include=enP7s7</code> and <code class="language-plaintext highlighter-rouge">UCX_NET_DEVICES=enP7s7</code>, as in NVIDIA’s NCCL playbook).</p>
+<h2 id="9-returning-to-a-switch">
+  
+  
+    <a href="#9-returning-to-a-switch" class="anchor-heading" aria-labelledby="9-returning-to-a-switch"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 9. Returning to a Switch
+  
+  
+</h2>
+    
+
+<p>On Spark 1, from the same checkout:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./setup-cluster.sh <span class="nt">--restore</span>
+</code></pre></div></div>
+
+<p>It restores the original network configuration of all four Sparks. If it refuses because a managed file such as <code class="language-plaintext highlighter-rouge">~/.ssh/authorized_keys</code> changed since the setup, restore by hand on every Spark:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo rm</span> /etc/netplan/98-spark-vllm-docker.yaml
+<span class="nb">sudo cp</span> &lt;backup&gt;/<span class="k">*</span>.yaml /etc/netplan/
+<span class="nb">sudo </span>netplan apply
+</code></pre></div></div>
+
+<p>Then recable port 1 of every Spark to its switch port, reboot all four with the cables in place, restore the switched recipe, and check the links with <code class="language-plaintext highlighter-rouge">ib_write_bw</code> before launching.</p><hr />
+<h2 id="10-do-you-still-need-a-switch">
+  
+  
+    <a href="#10-do-you-still-need-a-switch" class="anchor-heading" aria-labelledby="10-do-you-still-need-a-switch"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 10. Do You Still Need a Switch?
+  
+  
+</h2>
+    
+
+<p>For the most common use of a four-Spark cluster, <strong>one model served with tensor parallelism across all four Sparks, the ring is enough</strong>. It runs TP4 at the speed of a 200 Gb/s switch (Section 5), and a switched deployment moves over with its images, model files and engine settings unchanged (Section 8).</p>
+
+<p>The ring connects each Spark to its two neighbours only, and it uses both ports of every Spark. Workloads that need more than that still need a switch. In order of how often they matter:</p>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Workload</th>
+      <th>Ring</th>
+      <th>Switch</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One model, TP4 across all four Sparks (vLLM, SGLang)</td>
+      <td>✓</td>
+      <td>✓</td>
+      <td>Tensor parallelism sends every transfer to a neighbouring Spark, which the ring connects directly (Section 3.3).</td>
+    </tr>
+    <tr>
+      <td>200 Gb/s access to storage or other systems from the Sparks</td>
+      <td>✗</td>
+      <td>✓</td>
+      <td>Both ConnectX-7 ports of every Spark are taken by the ring, so network storage, another cluster or any other system is reachable only through the 10 Gb/s management port. Loading or copying model weights from network storage is then limited to about a twentieth of what a 200 Gb/s link allows. Through a switch, the same port that serves inference also reaches the storage.</td>
+    </tr>
+    <tr>
+      <td>Expert parallelism across Sparks</td>
+      <td>✗</td>
+      <td>✓</td>
+      <td>Expert parallelism places different experts of a Mixture-of-Experts model on different Sparks and sends tokens between every pair of Sparks (all-to-all). Spark 1 and Spark 3, and Spark 2 and Spark 4, have no link on the ring, and the middle Spark does not forward RDMA traffic (Section 2.3). Serve such models with plain tensor parallelism on the ring, as both tested models were.</td>
+    </tr>
+    <tr>
+      <td>Regrouping Sparks between jobs, or several models on changing groups of Sparks</td>
+      <td>✗</td>
+      <td>✓</td>
+      <td>On the ring, the cabling fixes which Sparks can work together: two-Spark groups can only be neighbours (Sparks 1 and 2, or 3 and 4, but never 1 and 3), and any other grouping means recabling and new addresses. Through a switch, any group is a software setting.</td>
+    </tr>
+    <tr>
+      <td>Disaggregated prefill and decode</td>
+      <td>✗</td>
+      <td>✓</td>
+      <td>Disaggregated serving processes prompts on some Sparks and generates answers on others, and moves each request’s KV cache between them. On the ring that transfer works only between neighbours; through a switch it works between any two Sparks.</td>
+    </tr>
+    <tr>
+      <td>Images whose NCCL lacks subnet-aware routing</td>
+      <td>after an NCCL update</td>
+      <td>✓</td>
+      <td>Without subnet-aware routing, NCCL cannot pick the cable that leads to each peer (Section 6). The image’s NCCL has to be updated before it runs on the ring; through a switch it runs as it is.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>In short: if the cluster will serve one model at a time with tensor parallelism across its four Sparks, as most four-Spark deployments do, the switch can be left out. If it will move data to storage or other systems at full speed, run expert-parallel or disaggregated serving, or share its Sparks between changing workloads, plan for a switch.</p><hr />
+<h2 id="11-limits-and-points-to-consider">
+  
+  
+    <a href="#11-limits-and-points-to-consider" class="anchor-heading" aria-labelledby="11-limits-and-points-to-consider"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 11. Limits and Points to Consider
+  
+  
+</h2>
+    
+
+<p>The measurements cover two models with two inference engines, each at TP4 on four Sparks with MTU 9000. Each P1–P4 test used three measured rounds. Section 5 reports the observed performance differences. This comparison is not a statistical test of equivalence. We did not test:</p>
+
+<ul>
+  <li>pipeline parallelism;</li>
+  <li>rings of more than four Sparks;</li>
+  <li>the tree all-reduce on the switch against the forced ring in isolation; the decode results of Section 5.2 show the combined effect.</li>
+</ul>
+<h3 id="common-mistakes-when-building-the-ring">
+  
+  
+    <a href="#common-mistakes-when-building-the-ring" class="anchor-heading" aria-labelledby="common-mistakes-when-building-the-ring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Common mistakes when building the ring
+  
+  
+</h3>
+    
+
+<ul>
+  <li>✗ <strong>Plugging cables into running Sparks:</strong> the ports come up but can send only about 13 Gb/s until a reboot.</li>
+  <li>✗ <strong>Listing the Sparks out of cable order</strong> in the setup helper: the addresses do not match the cables and verification fails.</li>
+  <li>✗ <strong>Forcing <code class="language-plaintext highlighter-rouge">NCCL_ALGO=Ring</code> but leaving <code class="language-plaintext highlighter-rouge">NCCL_CUMEM_ENABLE=0</code></strong> from the launcher: NCCL still connects the tree to the opposite Spark at startup and the launch hangs.</li>
+  <li>✗ <strong>Reading the NCCL version from the image’s environment or from PyTorch:</strong> only the launch log shows the library actually loaded.</li>
+  <li>✗ <strong>Copying RDMA device names from another Spark:</strong> check them with <code class="language-plaintext highlighter-rouge">ibdev2netdev</code> on every host.</li>
+  <li>✗ <strong>Using expert parallelism across Sparks:</strong> its all-to-all traffic needs the opposite Spark.</li>
+</ul>
+<h3 id="checklist-for-moving-a-tp4-deployment-to-a-ring">
+  
+  
+    <a href="#checklist-for-moving-a-tp4-deployment-to-a-ring" class="anchor-heading" aria-labelledby="checklist-for-moving-a-tp4-deployment-to-a-ring"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Checklist for moving a TP4 deployment to a ring
+  
+  
+</h3>
+    
+
+<ul>
+  <li>☐ Does the launch log of the switched deployment show an NCCL version with subnet-aware routing (2.30.7 in our images)?</li>
+  <li>☐ Do the engine’s cross-node operations use only all-reduce, all-gather and reduce-scatter?</li>
+  <li>☐ Are all four management ports on one LAN, reachable over SSH from Spark 1?</li>
+  <li>☐ Are the netplan files and the switched recipe backed up?</li>
+  <li>☐ Were all four Sparks rebooted with the ring cables in place?</li>
+  <li>☐ Does the setup helper’s doctor run pass, and does <code class="language-plaintext highlighter-rouge">ib_write_bw</code> show about 196 Gb/s per cable with both halves?</li>
+  <li>☐ Does the recipe contain the NCCL block of Section 8.1, with this host’s device names?</li>
+  <li>☐ Does the launch log show all four devices, <code class="language-plaintext highlighter-rouge">Init COMPLETE</code> on every rank and no queue-pair timeouts?</li>
+</ul><hr />
+<h2 id="12-conclusion">
+  
+  
+    <a href="#12-conclusion" class="anchor-heading" aria-labelledby="12-conclusion"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 12. Conclusion
+  
+  
+</h2>
+    
+
+<p>NCCL’s ring all-reduce sends every byte to the next Spark only. A physical ring of four DGX Sparks, cabled port 0 to port 1, gives each of those transfers a direct cable at the full speed of a switch port, and the opposite Sparks, which the ring cannot reach, are never needed. Keeping NCCL on that ring takes a block of environment settings: all four RDMA devices, subnet-aware routing, separate devices, the forced ring, and lazy connection so that NCCL never opens the tree’s link to the opposite Spark.</p>
+
+<p>With the same software and recipes, the ring matched a 200 Gb/s switch with DeepSeek-V4.1-Flash on vLLM and GLM-5.3-Flash on SGLang: first-token times within 5% for prompts of 1K to 32K tokens, decode speed within 8%, and closely matched equivalent prefill link times. Neither engine image was rebuilt and no NCCL was patched; both ran with the NCCL they already contained.</p>
+
+<p>For tensor-parallel inference on four DGX Sparks, including NVIDIA’s DGX Spark HPC Developer Kit, the switch is not needed.</p><hr />
+<h2 id="appendix-a-other-switchless-approaches-and-how-ours-differs">
+  
+  
+    <a href="#appendix-a-other-switchless-approaches-and-how-ours-differs" class="anchor-heading" aria-labelledby="appendix-a-other-switchless-approaches-and-how-ours-differs"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Appendix A: Other Switchless Approaches and How Ours Differs
+  
+  
+</h2>
+    
+
+<p>Several community projects ran four DGX Sparks without a switch before NVIDIA’s playbook described the ring. They all face the two problems of Sections 2.3 and 3.4: NCCL must not try to reach the opposite Spark, and it must pick, for each neighbour, the RDMA device on the cable that leads to it. They differ in how they solve them, and in how much of each cable they use.</p>
+
+<ul>
+  <li><strong><a href="https://github.com/alexellis/switchless-nccl">alexellis/switchless-nccl</a></strong> patches NCCL 2.30.7 and rebuilds it as a complete library for the GB10, which is then loaded into the inference container in place of the bundled one (<code class="language-plaintext highlighter-rouge">LD_PRELOAD</code>, <code class="language-plaintext highlighter-rouge">VLLM_NCCL_SO_PATH</code>). The patches skip the tree and PAT connection step at startup (<code class="language-plaintext highlighter-rouge">NCCL_SWITCHLESS_RING_ONLY</code>), make every RDMA device advertise its address so that NCCL can pick the right cable for each peer, and refuse to run with merged network devices. <strong>Its first version uses one RDMA device per port, that is, one PCIe half of each cable</strong>, so the ring runs at the speed of one half: an all-reduce reached about 111 Gb/s, about half of the 196 Gb/s the cable carries with both halves (Section 2.1). The companion repository <a href="https://github.com/alexellis/glm-5.3-flash-4x-dgx-spark-switchless">alexellis/glm-5.3-flash-4x-dgx-spark-switchless</a> runs GLM-5.3-Flash with vLLM at TP4 on such a ring.</li>
+  <li><strong><a href="https://github.com/ondigo-winder/SWITCHLESS-NCCL-RING-4-GB10">ondigo-winder/SWITCHLESS-NCCL-RING-4-GB10</a></strong> extends that patch to all four RDMA devices, each PCIe half on its own subnet. In its measurements this raised the all-reduce at 1 GiB from 111.6 to 193.1 Gb/s and the prefill speed of vLLM at TP4 by 26–34%, which shows what the half-speed ring costs a prefill-heavy workload. It still relies on the patched, preloaded NCCL, and notes that transfers to the opposite Spark and all-to-all traffic still fail.</li>
+  <li>The patch that skips the tree connection step originates from <strong>SparkRing</strong>, which also has its own transport, and from the earlier <strong>nccl-spark-switchless</strong> project.</li>
+  <li><strong><a href="https://forums.developer.nvidia.com/t/385049">dgx-spark-networking</a></strong> provides its own switchless RoCE collectives and NCCL profiles for multi-Spark inference, built on a patched NCCL 2.30.7. Its author reports that long prefills can pause the streams of requests that are already decoding.</li>
+  <li><strong><a href="https://github.com/eugr/spark-vllm-docker">eugr/spark-vllm-docker</a></strong> has a ring mode that uses NCCL without patches: subnet-aware routing, separate (unmerged) network devices, the ring algorithm forced, and all four RDMA devices. Its <code class="language-plaintext highlighter-rouge">setup-cluster.sh --topology ring</code> writes the eight-subnet addressing, and it is the helper that NVIDIA’s own playbook uses for the manual ring setup. Our method builds on it.</li>
+</ul>
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>switchless-nccl, first version</th>
+      <th>ondigo fork</th>
+      <th>This paper</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>RDMA devices per Spark</td>
+      <td>2 (one PCIe half per cable)</td>
+      <td>4</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>Network speed per cable</td>
+      <td><strong>about half</strong> (~111 Gb/s all-reduce)</td>
+      <td>full (~193 Gb/s all-reduce)</td>
+      <td><strong>full</strong> (~196 Gb/s per direction)</td>
+    </tr>
+    <tr>
+      <td>NCCL</td>
+      <td>Patched, rebuilt, preloaded</td>
+      <td>Patched, rebuilt, preloaded</td>
+      <td><strong>As shipped in the image (2.30.7)</strong></td>
+    </tr>
+    <tr>
+      <td>Image changes</td>
+      <td>Preload in every image and update</td>
+      <td>Preload in every image and update</td>
+      <td><strong>None</strong>; only the recipe’s environment</td>
+    </tr>
+    <tr>
+      <td>Avoiding the tree connection</td>
+      <td>Patch skips it at startup</td>
+      <td>Patch skips it at startup</td>
+      <td>NCCL’s own lazy connection plus the forced ring (Section 8.5)</td>
+    </tr>
+    <tr>
+      <td>Engines tested</td>
+      <td>vLLM</td>
+      <td>vLLM</td>
+      <td><strong>vLLM and SGLang</strong></td>
+    </tr>
+    <tr>
+      <td>Compared with a switch</td>
+      <td>No</td>
+      <td>No</td>
+      <td><strong>Yes</strong></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Our method therefore uses the full speed of every cable, as the patched fork does, without patching, rebuilding or preloading NCCL: a deployment moves to the ring with its images unchanged, and an image update needs no extra step. It is also measured against a switch, with two inference engines.</p>
+
+<p>The community figures above come from their own tools and settings, so they are not compared here number for number with ours. With the settings of Section 8, our own all-reduce check on the ring (PyTorch, four NCCL channels) reached 145–150 Gb/s of bus bandwidth at 64 MiB–1 GiB.</p><hr />
+<h2 id="appendix-b-reproducibility">
+  
+  
+    <a href="#appendix-b-reproducibility" class="anchor-heading" aria-labelledby="appendix-b-reproducibility"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Appendix B: Reproducibility
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Test driver</td>
+      <td>sends the test requests as streaming requests, timestamps the first and every following token, and records the RDMA counters on the same clock; requests are generated with the open-source <a href="https://github.com/openzeka/llm-benchmark">LLM Benchmark Tool</a></td>
+    </tr>
+    <tr>
+      <td>Model 1</td>
+      <td><code class="language-plaintext highlighter-rouge">deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td>
+    </tr>
+    <tr>
+      <td>Engine 1</td>
+      <td>vLLM 0.28.1rc1, NCCL 2.30.7; <code class="language-plaintext highlighter-rouge">--tensor-parallel-size 4</code>, <code class="language-plaintext highlighter-rouge">--max-num-batched-tokens 8192</code>, <code class="language-plaintext highlighter-rouge">--max-num-seqs 8</code>, <code class="language-plaintext highlighter-rouge">--max-model-len 300000</code>, <code class="language-plaintext highlighter-rouge">--block-size 128</code>, <code class="language-plaintext highlighter-rouge">--gpu-memory-utilization 0.80</code>; speculative decoding: DSpark, 5 tokens</td>
+    </tr>
+    <tr>
+      <td>Model 2</td>
+      <td><code class="language-plaintext highlighter-rouge">zai-org/GLM-5.3-Flash</code> (FP8), speculative draft <code class="language-plaintext highlighter-rouge">incoai/GLM-5.3-Flash-DFlash2</code></td>
+    </tr>
+    <tr>
+      <td>Engine 2</td>
+      <td>SGLang 0.5.22.dev7 with pull request #36708, NCCL 2.30.7 installed with PyTorch; <code class="language-plaintext highlighter-rouge">--tp-size 4</code>, <code class="language-plaintext highlighter-rouge">--max-running-requests 8</code>, <code class="language-plaintext highlighter-rouge">--context-length 262144</code>, <code class="language-plaintext highlighter-rouge">--kv-cache-dtype fp8_e4m3</code>, <code class="language-plaintext highlighter-rouge">--mem-fraction-static 0.8</code>, <code class="language-plaintext highlighter-rouge">--attention-backend triton</code>; speculative decoding: <code class="language-plaintext highlighter-rouge">--speculative-algorithm DFLASH</code>, block size 8</td>
+    </tr>
+    <tr>
+      <td>Ring setup</td>
+      <td><a href="https://github.com/eugr/spark-vllm-docker">eugr/spark-vllm-docker</a> <code class="language-plaintext highlighter-rouge">setup-cluster.sh --topology ring</code>, commit <code class="language-plaintext highlighter-rouge">e8969e2</code>; MTU 9000</td>
+    </tr>
+    <tr>
+      <td>NCCL on the ring</td>
+      <td>Sections 8.1–8.3</td>
+    </tr>
+    <tr>
+      <td>NCCL on the switch</td>
+      <td>two port-1 RDMA devices; RoCE v2</td>
+    </tr>
+    <tr>
+      <td>Plan</td>
+      <td>tests P1–P4 (Section 4.3), 1 warm-up and 3 measured rounds, fixed prompt set and seed, 1,024 output tokens; short-prompt sweep 128 → 128 tokens at 1, 2, 4 and 8 concurrent requests, 10 rounds</td>
+    </tr>
+    <tr>
+      <td>Preflight</td>
+      <td>BF16 matrix multiplication ≥ 80 TFLOPS on every Spark, swap cleared, fresh model instance</td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="glossary-terms">
+  
+  
+    <a href="#glossary-terms" class="anchor-heading" aria-labelledby="glossary-terms"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Glossary (Terms)
+  
+  
+</h2>
+    
+
+<ul>
+  <li><strong>All-reduce:</strong> A collective operation that adds up data held in parts on every device and gives every device the full sum.</li>
+  <li><strong>Bandwidth-bound / latency-bound:</strong> A transfer is bandwidth-bound when its duration is set by how fast the link moves bytes (large transfers), and latency-bound when it is set by fixed delays (small transfers).</li>
+  <li><strong>Bootstrap:</strong> The startup handshake in which NCCL and the inference engine exchange connection details between the Sparks.</li>
+  <li><strong>ConnectX-7:</strong> The NVIDIA network adapter built into DGX Spark.</li>
+  <li><strong>Decode:</strong> The phase that generates the answer, one forward pass at a time.</li>
+  <li><strong>Direct-attach cable (DAC):</strong> A copper cable with fixed connectors that links two ports directly.</li>
+  <li><strong>Expert parallelism:</strong> Placing the experts of a Mixture-of-Experts model on different devices, which then exchange tokens with all-to-all transfers.</li>
+  <li><strong>GID:</strong> The address entry an RDMA device uses for RoCE; each ConnectX-7 device has one RoCE v2 entry per IP address.</li>
+  <li><strong>Lazy connection:</strong> NCCL opening the connection to a peer only when an operation first needs it.</li>
+  <li><strong>NCCL:</strong> NVIDIA’s library for communication between GPUs, which the inference engine uses for all-reduce.</li>
+  <li><strong>Prefill:</strong> The phase that processes the prompt before the first output token.</li>
+  <li><strong>RDMA:</strong> Remote direct memory access: the network adapter reads and writes application memory directly.</li>
+  <li><strong>Ring all-reduce:</strong> An all-reduce in which each device sends segments of its data only to the next device in a ring; each device sends 2 × (N − 1) / N times its data in total.</li>
+  <li><strong>RoCE v2:</strong> RDMA over Converged Ethernet, version 2: RDMA packets carried inside UDP/IP over Ethernet.</li>
+  <li><strong>Subnet-aware routing:</strong> An NCCL mode in which each peer is reached through the local device on the same subnet as the peer’s device.</li>
+  <li><strong>Switchless ring:</strong> Sparks cabled directly to their two neighbours in a closed loop, without a switch.</li>
+  <li><strong>Tensor parallelism (TP):</strong> Splitting a model’s tensor operations across several devices, which combine their partial results after each step.</li>
+  <li><strong>Tree all-reduce:</strong> An all-reduce in which partial sums flow up a tree of devices to its root and the result flows back down.</li>
+  <li><strong>TTFT (time to first token):</strong> The time from sending a request to receiving the first token of the answer.</li>
+</ul><hr />
+<h2 id="resources">
+  
+  
+    <a href="#resources" class="anchor-heading" aria-labelledby="resources"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Resources
+  
+  
+</h2>
+    
+
+<p><strong>Hardware and NVIDIA guides:</strong></p>
+
+<ul>
+  <li>NVIDIA DGX Spark — <a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/">https://www.nvidia.com/en-us/products/workstations/dgx-spark/</a></li>
+  <li>DGX Spark HPC Developer Kit (SC26 announcement) — <a href="https://blogs.nvidia.com/blog/dgx-spark-hpc-developer-kit-sc26/">https://blogs.nvidia.com/blog/dgx-spark-hpc-developer-kit-sc26/</a></li>
+  <li>Connect Multiple DGX Sparks: overview — <a href="https://build.nvidia.com/spark/connect-multiple-sparks/overview">https://build.nvidia.com/spark/connect-multiple-sparks/overview</a></li>
+  <li>Connect Multiple DGX Sparks: cabling — <a href="https://build.nvidia.com/spark/connect-multiple-sparks/cable-devices">https://build.nvidia.com/spark/connect-multiple-sparks/cable-devices</a></li>
+  <li>NCCL playbook for DGX Spark — <a href="https://build.nvidia.com/spark/nccl/overview">https://build.nvidia.com/spark/nccl/overview</a></li>
+  <li>vLLM cluster playbook for DGX Spark — <a href="https://build.nvidia.com/spark/vllm-cluster/overview">https://build.nvidia.com/spark/vllm-cluster/overview</a></li>
+  <li>MikroTik CRS804 DDQ — <a href="https://mikrotik.com/product/crs804_ddq">https://mikrotik.com/product/crs804_ddq</a></li>
+</ul>
+
+<p><strong>Models and software:</strong></p>
+
+<ul>
+  <li>GLM-5.3-Flash — <a href="https://huggingface.co/zai-org/GLM-5.3-Flash">https://huggingface.co/zai-org/GLM-5.3-Flash</a></li>
+  <li>vLLM — <a href="https://github.com/vllm-project/vllm">https://github.com/vllm-project/vllm</a></li>
+  <li>SGLang — <a href="https://github.com/sgl-project/sglang">https://github.com/sgl-project/sglang</a></li>
+  <li>NCCL — <a href="https://github.com/NVIDIA/nccl">https://github.com/NVIDIA/nccl</a></li>
+  <li>NCCL environment variables — <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html</a></li>
+  <li>spark-vllm-docker (ring setup helper) — <a href="https://github.com/eugr/spark-vllm-docker">https://github.com/eugr/spark-vllm-docker</a></li>
+  <li>sparkrun — <a href="https://github.com/spark-arena/sparkrun">https://github.com/spark-arena/sparkrun</a></li>
+  <li>perftest (<code class="language-plaintext highlighter-rouge">ib_write_bw</code>) — <a href="https://github.com/linux-rdma/perftest">https://github.com/linux-rdma/perftest</a></li>
+  <li>LLM Benchmark Tool — <a href="https://github.com/openzeka/llm-benchmark">https://github.com/openzeka/llm-benchmark</a></li>
+  <li>netinfermon (inference benchmark with RDMA traffic recording) — <a href="https://github.com/openzeka/netinfermon">https://github.com/openzeka/netinfermon</a></li>
+</ul>
+
+<p><strong>Other switchless approaches:</strong></p>
+
+<ul>
+  <li>switchless-nccl — <a href="https://github.com/alexellis/switchless-nccl">https://github.com/alexellis/switchless-nccl</a></li>
+  <li>GLM-5.3-Flash on 4× DGX Spark without a switch — <a href="https://github.com/alexellis/glm-5.3-flash-4x-dgx-spark-switchless">https://github.com/alexellis/glm-5.3-flash-4x-dgx-spark-switchless</a></li>
+  <li>SWITCHLESS-NCCL-RING-4-GB10 — <a href="https://github.com/ondigo-winder/SWITCHLESS-NCCL-RING-4-GB10">https://github.com/ondigo-winder/SWITCHLESS-NCCL-RING-4-GB10</a></li>
+  <li>dgx-spark-networking (NVIDIA Developer Forum) — <a href="https://forums.developer.nvidia.com/t/385049">https://forums.developer.nvidia.com/t/385049</a></li>
+</ul>
+
+<p><strong>All-reduce algorithms:</strong></p>
+
+<ul>
+  <li>Massively Scale Your Deep Learning Training with NCCL 2.4 (double binary trees) — <a href="https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/">https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/</a></li>
+  <li>Understanding NCCL Tuning to Accelerate GPU-to-GPU Communication — <a href="https://developer.nvidia.com/blog/understanding-nccl-tuning-to-accelerate-gpu-to-gpu-communication">https://developer.nvidia.com/blog/understanding-nccl-tuning-to-accelerate-gpu-to-gpu-communication</a></li>
+  <li>Patarasuk &amp; Yuan, Bandwidth Optimal All-reduce Algorithms for Clusters of Workstations — <a href="https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf">https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf</a></li>
+</ul>
+
+<p><strong>Related papers:</strong></p>
+
+<ul>
+  <li><a href="/papers/dgx-spark-link-speed-tensor-parallel/">Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)</a></li>
+  <li><a href="/papers/dgx-spark-4node-cluster-setup/">DGX Spark 4-Node Cluster Setup</a></li>
+  <li><a href="/papers/deepseek-v4.1-flash-4spark-deployment/">DeepSeek-V4.1-Flash on 4× DGX Spark</a></li>
+</ul><hr />
+
+<p><img src="/assets/images/aetherix-logo.png" alt="Aetherix" width="220" /></p>
+
+<p><strong>Let’s plan your DGX Spark cluster together.</strong> For cluster designs with or without a switch, sized for your models and workloads, contact Aetherix: <a href="mailto:info@aetherix.com">info@aetherix.com</a> · <a href="https://aetherix.com">aetherix.com</a></p>
+
+          
+
+          
+        </main>
+        
+
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+
+  <script>
+    window.JTD_I18N = {
+      search_no_results: "No results found",
+      copy_code: "Copy code to clipboard"
+    };
+  </script>
+
+  
+
+
+<div id="cookie-consent-banner" class="cookie-consent" role="dialog"
+     aria-modal="false" aria-label="Cookie consent"
+     data-consent-state="pending" hidden>
+  <div class="cookie-consent__body">
+    <div class="cookie-consent__text">
+      <span class="cookie-consent__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M21 12a9 9 0 1 1-9-9 4.5 4.5 0 0 0 4.5 4.5A4.5 4.5 0 0 0 21 12zm-9-3.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm-1.5 4.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm6-1.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm-3 4.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0z"/>
+        </svg>
+      </span>
+      <p>We use cookies to analyze site traffic and improve your experience. By clicking 'Accept', you consent to the use of analytics cookies as described in our Privacy Policy.
+        <a href="https://aetherix.com/privacy-policy/" target="_blank" rel="noopener noreferrer"
+           class="cookie-consent__link">Privacy Policy</a>
+      </p>
+    </div>
+    <div class="cookie-consent__actions">
+      <button type="button" class="cookie-consent__btn cookie-consent__btn--reject"
+              data-consent-action="rejected">Reject</button>
+      <button type="button" class="cookie-consent__btn cookie-consent__btn--accept"
+              data-consent-action="accepted">Accept</button>
+    </div>
+  </div>
+</div>
+<script>
+  // Eski karar önbellekte varsa bannerı gösterme
+  (function() {
+    try {
+      var v = localStorage.getItem('cookieConsent');
+      if (v === 'accepted' || v === 'rejected') {
+        document.documentElement.dataset.cookieConsent = v;
+      }
+    } catch (e) {}
+  })();
+</script>
+<script src="/assets/js/cookie-banner.js" defer></script>
+
+</body>
+</html>
+

@@ -177,6 +177,18 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-link-speed-tensor-parallel/"/>
   </url>
   <url>
+    <loc>https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-switchless-ring-tensor-parallel/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/nl/papers/dgx-spark-switchless-ring-tensor-parallel/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-switchless-ring-tensor-parallel/"/>
+  </url>
+  <url>
     <loc>https://whitepapers.aetherix.com/papers/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/"/>
@@ -233,6 +245,18 @@
     <lastmod>2026-10-12</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/llm-quantization-selection/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/llm-quantization-selection/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/papers/llm-supply-chain-security/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/llm-supply-chain-security/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/llm-supply-chain-security/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/nl/papers/llm-supply-chain-security/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/llm-supply-chain-security/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/llm-supply-chain-security/"/>
   </url>
   <url>
     <loc>https://whitepapers.aetherix.com/papers/local-llm-guide/</loc>
@@ -333,6 +357,16 @@
     <loc>https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/inkling-2-mini/thor/mxfp8-vllm-tp1-spec7/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/inkling-2-mini/thor/mxfp8-vllm-tp1-spec7/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/inkling-2-mini/thor/mxfp8-vllm-tp1-spec7/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/llm-inference-benchmarks/qwen3-8-27b/thor/bf16-vllm-tp1-spec7/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/qwen3-8-27b/thor/bf16-vllm-tp1-spec7/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/qwen3-8-27b/thor/bf16-vllm-tp1-spec7/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/qwen3-8-27b/thor/bf16-vllm-tp1-spec7/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/qwen3-8-27b/thor/bf16-vllm-tp1-spec7/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/qwen3-8-27b/thor/bf16-vllm-tp1-spec7/"/>
   </url>
   <url>
     <loc>https://whitepapers.aetherix.com/llm-inference-benchmarks/gpt-oss-120b/1x-dgx-spark/mxfp4-vllm-tp1/</loc>
