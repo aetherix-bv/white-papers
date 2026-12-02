@@ -165,6 +165,18 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-8node-cluster-setup/"/>
   </url>
   <url>
+    <loc>https://whitepapers.aetherix.com/papers/dgx-spark-hpc-developer-kit-setup/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/dgx-spark-hpc-developer-kit-setup/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-hpc-developer-kit-setup/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/nl/papers/dgx-spark-hpc-developer-kit-setup/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/dgx-spark-hpc-developer-kit-setup/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-hpc-developer-kit-setup/"/>
+  </url>
+  <url>
     <loc>https://whitepapers.aetherix.com/papers/dgx-spark-link-speed-tensor-parallel/</loc>
     <lastmod>2026-11-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/dgx-spark-link-speed-tensor-parallel/"/>
@@ -178,13 +190,13 @@
   </url>
   <url>
     <loc>https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-switchless-ring-tensor-parallel/"/>
   </url>
   <url>
     <loc>https://whitepapers.aetherix.com/nl/papers/dgx-spark-switchless-ring-tensor-parallel/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/papers/dgx-spark-switchless-ring-tensor-parallel/"/>
   </url>
