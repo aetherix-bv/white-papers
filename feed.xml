@@ -5,7 +5,7 @@
   <link href="https://whitepapers.aetherix.com/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://whitepapers.aetherix.com/" rel="alternate" type="text/html"/>
   <id>https://whitepapers.aetherix.com/feed.xml</id>
-  <updated>2026-12-09T11:03:46+00:00</updated>
+  <updated>2026-12-09T12:34:10+00:00</updated>
   <author><name>Aetherix B.V.</name></author>
   <entry>
     <title>DGX Spark HPC Developer Kit Setup Guide</title>
@@ -28,7 +28,7 @@
     <link href="https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/" rel="alternate" type="text/html"/>
     <id>https://whitepapers.aetherix.com/papers/dgx-spark-switchless-ring-tensor-parallel/</id>
     <published>2026-11-30T00:00:00+00:00</published>
-    <updated>2026-12-02T00:00:00+00:00</updated>
+    <updated>2026-12-09T00:00:00+00:00</updated>
     <summary>How four DGX Sparks cabled directly in a ring run tensor-parallel inference without a switch: why NCCL&apos;s ring all-reduce needs only neighbour links, the NCCL settings that keep it on the ring with no rebuilt image, and measurements against a 200G switch on identically configured Sparks with vLLM and SGLang.</summary>
   </entry>
   <entry>
