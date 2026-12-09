@@ -2,8 +2,8 @@
   "attribution": {
     "intelligence_index": "ai-leaderboard.dev — https://www.ai-leaderboard.dev",
     "intelligence_index_snapshot": {
-      "fetched": "2026-11-30",
-      "script": "index-D9PDkfO9.js",
+      "fetched": "2026-12-08",
+      "script": "index-Bn-__V1x.js",
       "method": "ai-leaderboard.dev method as of 2026-11-26"
     },
     "note": "The intelligence_index field is computed from data published by ai-leaderboard.dev, with its method, and requires attribution wherever it is shown. Every other field is measured with the CordatusAI LLM Benchmark Tool."
@@ -191,6 +191,21 @@
           "id": "inkling-2-mini_1spark_mxfp8_vllm",
           "model": "Inkling-2-Mini",
           "path": "1x-dgx-spark/inkling-2-mini_1spark_mxfp8_vllm.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_1spark_nvfp4_sglang_mtp",
+          "model": "Qwen4-35B-A3B",
+          "path": "1x-dgx-spark/qwen4-35b-a3b_1spark_nvfp4_sglang_mtp.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_1spark_fp8_sglang_mtp",
+          "model": "Qwen4-35B-A3B",
+          "path": "1x-dgx-spark/qwen4-35b-a3b_1spark_fp8_sglang_mtp.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_1spark_fp16_sglang_mtp",
+          "model": "Qwen4-35B-A3B",
+          "path": "1x-dgx-spark/qwen4-35b-a3b_1spark_fp16_sglang_mtp.json"
         }
       ]
     },
@@ -404,6 +419,11 @@
           "id": "muse-spark-open-816b-a42b_8spark_nvfp4_vllm",
           "model": "Muse-Spark-Open-816B-A42B",
           "path": "8x-dgx-spark/muse-spark-open-816b-a42b_8spark_nvfp4_vllm.json"
+        },
+        {
+          "id": "amazon-ergo_8spark_mxfp4_vllm_dspark",
+          "model": "Amazon-Ergo",
+          "path": "8x-dgx-spark/amazon-ergo_8spark_mxfp4_vllm_dspark.json"
         }
       ]
     },
@@ -412,6 +432,21 @@
       "slug": "rtx-pro-6000",
       "path": "rtx-pro-6000/device.json",
       "runs": [
+        {
+          "id": "qwen4-35b-a3b_rtxpro6000_fp8_vllm",
+          "model": "Qwen4-35B-A3B",
+          "path": "rtx-pro-6000/qwen4-35b-a3b_rtxpro6000_fp8_vllm.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_rtxpro6000_nvfp4_sglang",
+          "model": "Qwen4-35B-A3B",
+          "path": "rtx-pro-6000/qwen4-35b-a3b_rtxpro6000_nvfp4_sglang.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_rtxpro6000_bf16_vllm",
+          "model": "Qwen4-35B-A3B",
+          "path": "rtx-pro-6000/qwen4-35b-a3b_rtxpro6000_bf16_vllm.json"
+        },
         {
           "id": "inkling-2-mini_rtxpro6000_mxfp8_vllm",
           "model": "Inkling-2-Mini",
@@ -748,6 +783,11 @@
           "id": "ernie-5.5-flash-preview_b300_fp8_sglang_dspark",
           "model": "ERNIE-5.5-Flash-Preview",
           "path": "dgx-b300/ernie-5.5-flash-preview_b300_fp8_sglang_dspark.json"
+        },
+        {
+          "id": "amazon-ergo_b300_mxfp4_vllm_tp4_dspark",
+          "model": "Amazon-Ergo",
+          "path": "dgx-b300/amazon-ergo_b300_mxfp4_vllm_tp4_dspark.json"
         }
       ]
     }

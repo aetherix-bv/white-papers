@@ -1,7 +1,7 @@
 {
   "source": {
     "tool": "VLM Benchmark Tool",
-    "exported": "2026-11-24T13:06:26"
+    "exported": "2026-12-07T15:20:57"
   },
   "config": {
     "response_target_s": 3,
@@ -240,6 +240,10 @@
     "Qwen3.8-27B": {
       "repo": "Qwen/Qwen3.8-27B",
       "params": "27B"
+    },
+    "Qwen4-35B-A3B": {
+      "repo": "Qwen/Qwen4-35B-A3B",
+      "params": "35B"
     }
   },
   "benchmarks": [
@@ -11503,6 +11507,326 @@
       }
     },
     {
+      "id": "qwen3.8-27b_agxorin_nvfp4_vllm",
+      "model": "Qwen3.8-27B",
+      "device": "Jetson AGX Orin 32GB Developer Kit",
+      "quantization": "NVFP4",
+      "engine": "vLLM",
+      "engine_version": "0.19.0",
+      "platform": "L4T R36.4.4",
+      "served_repo": "nvidia/Qwen3.8-27B-NVFP4-QAD",
+      "notes": "prefix cache on, unique images per request; thinking on; max-num-seqs 8; max-model-len 32928; NVIDIA Jetson vLLM container; 8 loading fixes from vLLM nightly",
+      "data_points": [
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 1.305,
+          "tps": 9.98,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 2.225,
+          "tps": 9.58,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 4.284,
+          "tps": 9.11,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 8,
+          "ttft_s": 14.322,
+          "tps": 8.32,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 16,
+          "ttft_s": 34.005,
+          "tps": 8.6,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 2.289,
+          "tps": 9.96,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 4.35,
+          "tps": 9.94,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 8.432,
+          "tps": 9.91,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 16.975,
+          "tps": 9.84,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 35.456,
+          "tps": 9.73,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 2.483,
+          "tps": 9.97,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 4.337,
+          "tps": 9.43,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 8.275,
+          "tps": 8.59,
+          "requests": 8,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 4.682,
+          "tps": 9.94,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 9.348,
+          "tps": 9.9,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 18.702,
+          "tps": 9.83,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 39.297,
+          "tps": 9.71,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 90.925,
+          "tps": 9.47,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 5.745,
+          "tps": 9.94,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 10.904,
+          "tps": 9.64,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 19.07,
+          "tps": 8.05,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 8,
+          "ttft_s": 44.013,
+          "tps": 6.1,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 16,
+          "ttft_s": 87.451,
+          "tps": 6.11,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 11.375,
+          "tps": 9.89,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 23.212,
+          "tps": 9.81,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 48.227,
+          "tps": 9.66,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 10.443,
+          "tps": 9.9,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 21.43,
+          "tps": 9.83,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 44.051,
+          "tps": 9.7,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 107.629,
+          "tps": 9.46,
+          "requests": 5,
+          "failed": 0
+        }
+      ],
+      "limits": {
+        "images": {
+          "720p": 64,
+          "1080p": 16,
+          "2K": 16
+        },
+        "cameras": {
+          "720p": 8
+        }
+      },
+      "extra": {
+        "title": {
+          "en": "About this run",
+          "tr": "Bu ölçüm hakkında",
+          "nl": "Over deze meting"
+        },
+        "before": {
+          "en": [
+            "The same checkpoint as the Jetson AGX Thor row (nvidia/Qwen3.8-27B-NVFP4-QAD: NVFP4 and FP8 layers, FP8 KV cache), served with the vLLM command from its model card and thinking on, on the vLLM 0.19 container built for JetPack 6. The model card lists only Blackwell GPUs as supported. Orin has no FP4 or FP8 tensor cores, so vLLM runs the layers with its Marlin weight-only kernels (W4A16 and W8A16), which unpack the weights to 16 bit as they compute; output speed stays near 10 tokens/s.",
+            "vLLM 0.19 could not load this checkpoint as it is: 8 loading fixes were copied from the vLLM nightly code, among them letting the FP8 layers run on Orin and writing the FP8 scale to every part of the merged linear-attention projection. Without that last fix the model answered with meaningless text.",
+            "The weights take about 18 GB of the board's 32 GB, which the CPU and the GPU share. The context was fitted to the memory left: max-model-len 32928 instead of 262144, with the KV cache set to 1.18 GiB (kv-cache-memory-bytes), because the size vLLM measured by itself changed from one start to the next on this board (0.37 to 0.69 GiB). vLLM was given 69% of the memory and at most 8 requests at a time (max-num-seqs 8); the board ran without its desktop.",
+            "With one camera, 480p went up to 32 images per request, the end of the test. At 720p 32 images passed and 64 got no answer within 20 minutes. At 1080p and 2K 8 images passed; at 16 images 1080p got no answer within 20 minutes and at 2K the server ran out of memory and the system stopped it. Cameras: 4 at 720p got their first token within 30 s (on average after 8.3 s); at 8 cameras 6 of 16 requests waited longer."
+          ],
+          "tr": [
+            "Jetson AGX Thor satırıyla aynı checkpoint (nvidia/Qwen3.8-27B-NVFP4-QAD: NVFP4 ve FP8 katmanlar, FP8 KV önbelleği), model kartındaki vLLM komutuyla ve düşünme açık olarak, JetPack 6 için derlenmiş vLLM 0.19 container'ında sunuldu. Model kartı desteklenen donanım olarak yalnızca Blackwell GPU'ları sayar. Orin'de FP4 ya da FP8 tensör çekirdeği yoktur; vLLM katmanları Marlin yalnız-ağırlık çekirdekleriyle (W4A16 ve W8A16) çalıştırır, ağırlıklar hesap sırasında 16 bite açılır; çıktı hızı 10 token/sn civarında kalır.",
+            "vLLM 0.19 bu checkpoint'i olduğu gibi yükleyemedi: vLLM nightly kodundan 8 yükleme düzeltmesi alındı; bunların arasında FP8 katmanların Orin'de çalışmasına izin vermek ve FP8 ölçeğini birleştirilmiş doğrusal dikkat projeksiyonunun her parçasına yazmak var. Bu son düzeltme olmadan model anlamsız metin üretiyordu.",
+            "Ağırlıklar, CPU ile GPU'nun paylaştığı 32 GB belleğin yaklaşık 18 GB'ını tutar. Bağlam kalan belleğe göre ayarlandı: 262144 yerine max-model-len 32928, KV önbelleği 1,18 GiB'a sabitlendi (kv-cache-memory-bytes), çünkü vLLM'in kendi ölçtüğü boyut bu kartta her açılışta değişti (0,37 ile 0,69 GiB arası). vLLM'e belleğin %69'u ve aynı anda en fazla 8 istek (max-num-seqs 8) verildi; kart masaüstü kapalı çalıştı.",
+            "Tek kamerayla 480p'de istek başına 32 görüntüye, testin sonuna kadar gidildi. 720p'de 32 görüntü geçti, 64 görüntüye 20 dakika içinde cevap gelmedi. 1080p ve 2K'da 8 görüntü geçti; 16 görüntüde 1080p'ye 20 dakika içinde cevap gelmedi, 2K'da sunucunun belleği yetmedi ve sistem onu durdurdu. Kameralar: 720p'de 4 kamera ilk token'ı 30 sn içinde aldı (ortalama 8,3 sn'de); 8 kamerada 16 isteğin 6'sı daha uzun bekledi."
+          ],
+          "nl": [
+            "Hetzelfde checkpoint als de Jetson AGX Thor-rij (nvidia/Qwen3.8-27B-NVFP4-QAD: NVFP4- en FP8-lagen, FP8-KV-cache), geserveerd met het vLLM-commando uit de modelkaart en met redeneren aan, in de vLLM 0.19-container voor JetPack 6. De modelkaart noemt alleen Blackwell-GPU's als ondersteund. Orin heeft geen FP4- of FP8-tensorcores, dus vLLM draait de lagen met zijn Marlin-kernels die alleen de gewichten kwantiseren (W4A16 en W8A16) en de gewichten tijdens het rekenen naar 16 bit uitpakken; de uitvoersnelheid blijft rond 10 tokens/s.",
+            "vLLM 0.19 kon dit checkpoint niet zonder meer laden: 8 laadcorrecties werden overgenomen uit de nightly-code van vLLM, waaronder het toestaan van de FP8-lagen op Orin en het schrijven van de FP8-schaal naar elk deel van de samengevoegde lineaire-attentionprojectie. Zonder die laatste correctie antwoordde het model met betekenisloze tekst.",
+            "De gewichten nemen ongeveer 18 GB in van de 32 GB van het bord, die CPU en GPU delen. De context werd aangepast aan het resterende geheugen: max-model-len 32928 in plaats van 262144, met de KV-cache vastgezet op 1,18 GiB (kv-cache-memory-bytes), omdat de grootte die vLLM zelf mat op dit bord per start verschilde (0,37 tot 0,69 GiB). vLLM kreeg 69% van het geheugen en ten hoogste 8 verzoeken tegelijk (max-num-seqs 8); het bord draaide zonder bureaublad.",
+            "Met één camera ging 480p tot 32 beelden per verzoek, het einde van de test. Bij 720p slaagden 32 beelden en kregen 64 beelden binnen 20 minuten geen antwoord. Bij 1080p en 2K slaagden 8 beelden; bij 16 beelden kreeg 1080p binnen 20 minuten geen antwoord en had de server bij 2K te weinig geheugen, waarna het systeem hem stopte. Camera's: 4 bij 720p kregen hun eerste token binnen 30 s (gemiddeld na 8,3 s); bij 8 camera's wachtten 6 van de 16 verzoeken langer."
+          ]
+        }
+      }
+    },
+    {
       "id": "cosmos3-edge_rtxpro6000maxq_bf16_vllm",
       "model": "Cosmos3-Edge",
       "device": "RTX PRO 6000 Max-Q",
@@ -16284,6 +16608,459 @@
           "failed": 0
         }
       ]
+    },
+    {
+      "id": "qwen4-35b-a3b_rtxpro6000_nvfp4_sglang",
+      "model": "Qwen4-35B-A3B",
+      "device": "RTX PRO 6000",
+      "quantization": "NVFP4",
+      "engine": "SGLang",
+      "engine_version": "0.5.24.dev1+gcd1dc28",
+      "platform": null,
+      "served_repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "notes": "prefix cache on, unique images per request; thinking on; DFlash2 speculative decoding (k=8); max-running-requests 48; max-model-len 1048576",
+      "data_points": [
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 0.153,
+          "tps": 262.59,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 0.174,
+          "tps": 195.87,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 0.219,
+          "tps": 144.84,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 8,
+          "ttft_s": 0.292,
+          "tps": 115.47,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 16,
+          "ttft_s": 0.523,
+          "tps": 91.01,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 0.195,
+          "tps": 265.87,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 0.254,
+          "tps": 262.54,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 0.444,
+          "tps": 258.11,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 0.886,
+          "tps": 247.43,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 1.716,
+          "tps": 248.59,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 0.185,
+          "tps": 255.08,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 0.226,
+          "tps": 203.51,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 0.284,
+          "tps": 147.89,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 8,
+          "ttft_s": 0.463,
+          "tps": 114.29,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 16,
+          "ttft_s": 1.188,
+          "tps": 82.19,
+          "requests": 32,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 32,
+          "ttft_s": 1.514,
+          "tps": 42.84,
+          "requests": 64,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 64,
+          "ttft_s": 3.688,
+          "tps": 32.42,
+          "requests": 128,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 128,
+          "ttft_s": 10.284,
+          "tps": 28.81,
+          "requests": 256,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 192,
+          "ttft_s": 16.833,
+          "tps": 26.73,
+          "requests": 384,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 224,
+          "ttft_s": 19.844,
+          "tps": 26.32,
+          "requests": 448,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 240,
+          "ttft_s": 21.772,
+          "tps": 26.09,
+          "requests": 480,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 0.28,
+          "tps": 269.27,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 0.553,
+          "tps": 252.53,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 1.054,
+          "tps": 241.26,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 2.019,
+          "tps": 287.39,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 4.067,
+          "tps": 257.67,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 64,
+          "c": 1,
+          "ttft_s": 8.102,
+          "tps": 251.48,
+          "requests": 3,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 128,
+          "c": 1,
+          "ttft_s": 16.227,
+          "tps": 234.53,
+          "requests": 3,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 256,
+          "c": 1,
+          "ttft_s": 31.978,
+          "tps": 252.82,
+          "requests": 3,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 0.384,
+          "tps": 251.35,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 0.615,
+          "tps": 228.22,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 0.951,
+          "tps": 171.33,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 8,
+          "ttft_s": 1.248,
+          "tps": 90.01,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 16,
+          "ttft_s": 2.679,
+          "tps": 71.19,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 0.765,
+          "tps": 246.44,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 1.546,
+          "tps": 278.57,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 2.796,
+          "tps": 248.85,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 5.634,
+          "tps": 238.38,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 11.266,
+          "tps": 250.48,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 0.844,
+          "tps": 259.08,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 1.627,
+          "tps": 255.47,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 3.142,
+          "tps": 255.81,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 6.161,
+          "tps": 234.89,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 12.396,
+          "tps": 255.22,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 24.761,
+          "tps": 238.33,
+          "requests": 5,
+          "failed": 0
+        }
+      ],
+      "limits": {
+        "images": {
+          "720p": 512
+        },
+        "cameras": {
+          "720p": 256
+        }
+      },
+      "extra": {
+        "title": {
+          "en": "About this run",
+          "tr": "Bu ölçüm hakkında",
+          "nl": "Over deze meting"
+        },
+        "before": {
+          "en": [
+            "Measured on a shared RTX PRO 6000 Blackwell Workstation Edition (96 GB, single GPU) as deployed: the RadixArk/Qwen4-35B-A3B-NVFP4 checkpoint served with SGLang 0.5.24 (lmsysorg/sglang:qwen4), DFlash2 speculative decoding (k=8, draft model RadixArk/Qwen4-35B-A3B-Dflash2), and a 1M context window (max-model-len 1048576). Thinking stays on (server default, qwen4 reasoning parser): time to first token is the time to the first reasoning token — image encoding and prefill finish by then — and the 128 output tokens include reasoning. Single-camera output speed stays between 235 and 287 tokens/s across resolutions and image counts.",
+            "The server ran with radix prefix caching enabled (SGLang default), mem-fraction-static 0.85, chunked-prefill-size 8192, and max-running-requests 48 (42 effective running slots). Every request carried unique image pixels so prefix caches never hit. Weights occupy 42.4 GB and the KV cache holds 15.3 GB (790,912 tokens capacity).",
+            "With one camera, 480p, 1080p and 2K all passed up to 32 images per request, the end of the standard grid (1.72 s, 11.27 s and 24.76 s mean TTFT). At 720p, the extended test passed up to 256 images per request (31.98 s mean TTFT, 252.8 tokens/s); at 512 images the server ran out of GPU memory (CUDA OOM with 93.4 GiB allocated) and exited.",
+            "Cameras at 720p (1 image per request): up to 32 cameras stayed within the 3 s target (1.51 s mean TTFT), and up to 240 cameras received their first token within 30 s (21.77 s mean TTFT, 480/480 completed). At 256 cameras, 5 of 512 requests timed out past 30 s as requests queued beyond the 42 effective running slots."
+          ],
+          "tr": [
+            "Paylaşılan bir RTX PRO 6000 Blackwell Workstation Edition (96 GB, tek GPU) üzerinde kurulu olduğu ayarla ölçüldü: RadixArk/Qwen4-35B-A3B-NVFP4 checkpoint'i SGLang 0.5.24 (lmsysorg/sglang:qwen4), DFlash2 spekülatif kod çözme (k=8, draft model RadixArk/Qwen4-35B-A3B-Dflash2) ve 1M bağlam penceresi (max-model-len 1048576) ile sunuldu. Düşünme açıktır (sunucu varsayılanı, qwen4 reasoning parser): ilk token süresi ilk düşünme token'ına kadar geçen süredir — görüntü kodlama ve prefill o ana kadar tamamlanır — ve 128 çıktı token'ına düşünme metni de dahildir. Tek kamerada çıktı hızı çözünürlük ve görüntü sayısı boyunca 235 ile 287 token/s arasında kalır.",
+            "Sunucu radix önek önbelleği açık (SGLang varsayılanı), mem-fraction-static 0.85, chunked-prefill-size 8192 ve max-running-requests 48 (etkin 42 eşzamanlı yuva) ile çalıştı. Önbellek isabetini önlemek için her istekte benzersiz görüntü pikselleri gönderildi. Ağırlıklar 42.4 GB, KV cache 15.3 GB (790,912 token kapasitesi) yer tutar.",
+            "Tek kamerayla 480p, 1080p ve 2K çözünürlüklerinin tamamı standart testin sonu olan istek başına 32 görüntüye kadar geçti (ortalama TTFT sırasıyla 1.72 s, 11.27 s ve 24.76 s). 720p genişletilmiş testte istek başına 256 görüntüye kadar geçildi (ortalama TTFT 31.98 s, 252.8 token/s); 512 görüntüde sunucu GPU belleğini tüketti (93.4 GiB dolu, CUDA OOM) ve kapandı.",
+            "720p kameralar (istek başına 1 görüntü): 32 kameraya kadar 3 s hedefinin altında kalındı (ortalama TTFT 1.51 s) ve 240 kameraya kadar tüm istekler ilk token'ı 30 s içinde aldı (ortalama TTFT 21.77 s, 480/480 tamamlandı). 256 kamerada, etkin 42 yuvanın üzerindeki istekler kuyruklanınca 512 isteğin 5'i 30 s sınırını aştı."
+          ],
+          "nl": [
+            "Gemeten op een gedeelde RTX PRO 6000 Blackwell Workstation Edition (96 GB, enkele GPU) zoals uitgerold: het checkpoint RadixArk/Qwen4-35B-A3B-NVFP4 geserveerd met SGLang 0.5.24 (lmsysorg/sglang:qwen4), DFlash2-speculatieve decodering (k=8, draftmodel RadixArk/Qwen4-35B-A3B-Dflash2) en een contextvenster van 1M (max-model-len 1048576). Redeneren staat aan (serverstandaard, qwen4 reasoning parser): de tijd tot het eerste token is de tijd tot het eerste redeneertoken — beeldcodering en prefill zijn dan afgerond — en de 128 uitvoertokens omvatten de redenering. De uitvoersnelheid met één camera blijft tussen 235 en 287 tokens/s over alle resoluties en aantallen beelden.",
+            "De server draaide met radix-prefixcache aan (SGLang-standaard), mem-fraction-static 0.85, chunked-prefill-size 8192 en max-running-requests 48 (42 effectieve lopende slots). Elk verzoek bevatte unieke beeldpixels zodat de prefixcache nooit trof. De gewichten nemen 42.4 GB in en de KV-cache 15.3 GB (capaciteit 790,912 tokens).",
+            "Met één camera slaagden 480p, 1080p en 2K allemaal tot 32 beelden per verzoek, het einde van het standaardraster (gemiddelde TTFT 1.72 s, 11.27 s en 24.76 s). Bij 720p slaagde de uitgebreide test tot 256 beelden per verzoek (gemiddelde TTFT 31.98 s, 252.8 tokens/s); bij 512 beelden raakte het GPU-geheugen vol (CUDA OOM bij 93.4 GiB in gebruik) en stopte de server.",
+            "Camera's bij 720p (1 beeld per verzoek): tot 32 camera's bleven binnen het doel van 3 s (gemiddelde TTFT 1.51 s), en tot 240 camera's kregen hun eerste token binnen 30 s (gemiddelde TTFT 21.77 s, 480/480 voltooid). Bij 256 camera's overschreden 5 van de 512 verzoeken de grens van 30 s doordat verzoeken boven de 42 effectieve slots in de wachtrij kwamen."
+          ]
+        }
+      }
     },
     {
       "id": "cosmos-reason1-7b_agxorin32_q4km_llamacpp",
@@ -26152,6 +26929,423 @@
         },
         "cameras": {
           "720p": 48
+        }
+      }
+    },
+    {
+      "id": "qwen3.8-27b_agxthor_nvfp4_vllm",
+      "model": "Qwen3.8-27B",
+      "device": "Jetson AGX Thor",
+      "quantization": "NVFP4",
+      "engine": "vLLM",
+      "engine_version": "0.34.0rc1.dev1163+geff4de9be",
+      "platform": "L4T R39.2.2",
+      "served_repo": "nvidia/Qwen3.8-27B-NVFP4-QAD",
+      "notes": "prefix cache on, unique images per request; thinking on; max-model-len 262144",
+      "data_points": [
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 0.286,
+          "tps": 15.48,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 0.526,
+          "tps": 15.02,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 0.554,
+          "tps": 14.38,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 8,
+          "ttft_s": 1.074,
+          "tps": 13.22,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 1,
+          "c": 16,
+          "ttft_s": 1.761,
+          "tps": 11.82,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 0.395,
+          "tps": 15.47,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 0.697,
+          "tps": 15.43,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 1.388,
+          "tps": 15.39,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 3.002,
+          "tps": 15.28,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "480p",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 6.483,
+          "tps": 15.09,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 0.45,
+          "tps": 15.47,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 0.666,
+          "tps": 15.02,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 1.236,
+          "tps": 14.22,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 8,
+          "ttft_s": 2.415,
+          "tps": 12.83,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 16,
+          "ttft_s": 4.832,
+          "tps": 10.61,
+          "requests": 32,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 32,
+          "ttft_s": 7.576,
+          "tps": 7.15,
+          "requests": 64,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 64,
+          "ttft_s": 11.422,
+          "tps": 4.14,
+          "requests": 128,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 1,
+          "c": 80,
+          "ttft_s": 13.105,
+          "tps": 3.43,
+          "requests": 160,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 0.865,
+          "tps": 15.43,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 1.59,
+          "tps": 15.38,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 3.418,
+          "tps": 15.27,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 7.574,
+          "tps": 15.05,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 18.252,
+          "tps": 14.64,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 64,
+          "c": 1,
+          "ttft_s": 46.82,
+          "tps": 13.88,
+          "requests": 3,
+          "failed": 0
+        },
+        {
+          "res": "720p",
+          "images": 128,
+          "c": 1,
+          "ttft_s": 137.323,
+          "tps": 12.56,
+          "requests": 3,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 1.087,
+          "tps": 15.43,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 2,
+          "ttft_s": 1.801,
+          "tps": 14.74,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 4,
+          "ttft_s": 3.711,
+          "tps": 13.89,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 8,
+          "ttft_s": 7.006,
+          "tps": 12.11,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 1,
+          "c": 16,
+          "ttft_s": 10.267,
+          "tps": 9.18,
+          "requests": 24,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 2.238,
+          "tps": 15.35,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 4.846,
+          "tps": 15.25,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 10.217,
+          "tps": 14.99,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 23.729,
+          "tps": 14.51,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "1080p",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 64.474,
+          "tps": 13.63,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 1,
+          "c": 1,
+          "ttft_s": 2.273,
+          "tps": 15.37,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 2,
+          "c": 1,
+          "ttft_s": 4.681,
+          "tps": 15.26,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 4,
+          "c": 1,
+          "ttft_s": 9.987,
+          "tps": 15.03,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 8,
+          "c": 1,
+          "ttft_s": 22.565,
+          "tps": 14.62,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 16,
+          "c": 1,
+          "ttft_s": 57.248,
+          "tps": 13.8,
+          "requests": 5,
+          "failed": 0
+        },
+        {
+          "res": "2K",
+          "images": 32,
+          "c": 1,
+          "ttft_s": 161.01,
+          "tps": 12.49,
+          "requests": 5,
+          "failed": 0
+        }
+      ],
+      "limits": {
+        "images": {
+          "720p": 256
+        },
+        "cameras": {
+          "720p": 88
+        }
+      },
+      "extra": {
+        "title": {
+          "en": "About this run",
+          "tr": "Bu ölçüm hakkında",
+          "nl": "Over deze meting"
+        },
+        "before": {
+          "en": [
+            "This row is the NVFP4 checkpoint of Qwen3.8-27B made with quantization-aware distillation (nvidia/Qwen3.8-27B-NVFP4-QAD): most layers in NVFP4, the attention projections and ten of the linear-attention layers in FP8, and an FP8 KV cache. It was served with the vLLM command from its model card — ModelOpt quantization, 256K context, the qwen3 reasoning parser — on a vLLM nightly build. The other Qwen3.8-27B rows are FP8 weights with thinking off.",
+            "The model card's command leaves thinking on, so the model reasons before it answers: its time to first token is the time to its first reasoning token — the images and the prompt are processed by then, as in the other rows — and the 128 output tokens include the reasoning.",
+            "One setting differs from the card: vLLM was given 80% of the memory (gpu-memory-utilization 0.80). With the default it took about 116 of the board's 122.8 GiB, and under 1080p requests the board stopped responding and restarted, because on Thor the CPU and the GPU share the same memory.",
+            "At 720p, 256 images in one request were refused by vLLM's own cap on decoded image data per request, not by memory or context length. Cameras: 80 at 720p got their first token within 30 s (on average after 13.1 s); at 88 cameras 5 of 176 requests waited longer."
+          ],
+          "tr": [
+            "Bu satır, Qwen3.8-27B'nin kuantizasyona duyarlı damıtma ile hazırlanmış NVFP4 checkpoint'idir (nvidia/Qwen3.8-27B-NVFP4-QAD): katmanların çoğu NVFP4, dikkat projeksiyonları ve doğrusal dikkat katmanlarından onu FP8, KV önbelleği FP8. Model kartındaki vLLM komutuyla sunuldu — ModelOpt kuantizasyonu, 256K bağlam, qwen3 akıl yürütme ayrıştırıcısı — ve vLLM'in nightly sürümü kullanıldı. Diğer Qwen3.8-27B satırları FP8 ağırlıklı ve düşünme kapalıdır.",
+            "Model kartındaki komut düşünmeyi açık bırakır, bu yüzden model cevap vermeden önce düşünür: ilk token süresi, ilk düşünme tokenine kadar geçen süredir — görüntüler ve istem bu noktada diğer satırlardaki gibi işlenmiş olur — ve 128 çıktı tokeni düşünmeyi de içerir.",
+            "Karttan farklı tek ayar: vLLM'e belleğin %80'i verildi (gpu-memory-utilization 0.80). Varsayılan ayarla kartın 122,8 GiB belleğinin yaklaşık 116 GiB'ını aldı ve 1080p isteklerinde kart yanıt vermez hale gelip yeniden başladı; Thor'da CPU ile GPU aynı belleği paylaşır.",
+            "720p'de tek istekte 256 görüntü, bellek ya da bağlam uzunluğu yüzünden değil, vLLM'in istek başına çözülen görüntü verisi sınırı yüzünden reddedildi. Kameralar: 720p'de 80 kamera ilk tokeni 30 sn içinde aldı (ortalama 13,1 sn); 88 kamerada 176 isteğin 5'i daha uzun bekledi."
+          ],
+          "nl": [
+            "Deze rij is het NVFP4-checkpoint van Qwen3.8-27B, gemaakt met quantization-aware distillation (nvidia/Qwen3.8-27B-NVFP4-QAD): de meeste lagen in NVFP4, de attention-projecties en tien van de lineaire-attentionlagen in FP8, en een FP8-KV-cache. Het werd geserveerd met het vLLM-commando uit de modelkaart — ModelOpt-kwantisatie, 256K context, de qwen3-redeneerparser — op een nightly build van vLLM. De andere Qwen3.8-27B-rijen zijn FP8-gewichten met redeneren uit.",
+            "Het commando uit de modelkaart laat redeneren aan, dus het model redeneert voordat het antwoordt: de tijd tot het eerste token is de tijd tot het eerste redeneertoken — de afbeeldingen en de prompt zijn dan verwerkt, zoals in de andere rijen — en de 128 uitvoertokens bevatten de redenering.",
+            "Eén instelling wijkt af van de kaart: vLLM kreeg 80% van het geheugen (gpu-memory-utilization 0.80). Met de standaardwaarde nam het ongeveer 116 van de 122,8 GiB van het bord, en bij 1080p-verzoeken reageerde het bord niet meer en startte het opnieuw, omdat CPU en GPU op Thor hetzelfde geheugen delen.",
+            "Bij 720p werden 256 beelden in één verzoek geweigerd door de eigen limiet van vLLM op gedecodeerde beelddata per verzoek, niet door geheugen of contextlengte. Camera's: 80 bij 720p kregen hun eerste token binnen 30 s (gemiddeld na 13,1 s); bij 88 camera's wachtten 5 van de 176 verzoeken langer."
+          ]
         }
       }
     },

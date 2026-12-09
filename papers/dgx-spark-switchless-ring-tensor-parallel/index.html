@@ -15,8 +15,8 @@
   
 
 .site-nav > ul.nav-list:first-child > li > a,
-.site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(15)) > a,
-.site-nav > ul.nav-list:first-child > li > ul > li > ul > li > a {
+.site-nav > ul.nav-list:first-child > li > ul > li > a,
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(2)) > a {
   background-image: none;
 }
 
@@ -25,14 +25,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(15) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(1) > ul > li:nth-child(2) > a {
   font-weight: 600;
   text-decoration: none;
 }.site-nav > ul.nav-list:first-child > li:nth-child(3) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(15) > button svg {
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(1) > button svg {
   transform: rotate(-90deg);
 }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(15) > ul.nav-list {
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(1) > ul.nav-list {
   display: block;
 }
   </style>
@@ -76,7 +76,7 @@
 
   
 <!-- Google tag (gtag.js) + Consent Mode v2 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLN33085T"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-FV2RMG1NQY"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -177,7 +177,7 @@
   
     <div class="side-bar">
   <div class="site-header" role="banner">
-    <a href="/" class="site-title lh-tight">
+    <a href="https://aetherix.com/" class="site-title lh-tight">
   <div class="site-logo" role="img" aria-label="Aetherix White Papers"></div>
 
 </a>
@@ -189,9 +189,66 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/about/" class="nav-list-link">About</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in White Papers category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item">
+    <a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item">
+    <a href="/about/" class="nav-list-link">About</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in White Papers category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/papers/" class="nav-list-link">White Papers</a><ul class="nav-list"><li class="nav-list-item"><a href="/papers/local-llm-guide/" class="nav-list-link">Local LLM Usage Guide</a></li><li class="nav-list-item"><a href="/papers/llm-supply-chain-security/" class="nav-list-link">Supply Chain Attacks in LLM Runtime Environments</a></li><li class="nav-list-item"><a href="/papers/llm-quantization-selection/" class="nav-list-link">LLM Quantization Selection Guide</a></li><li class="nav-list-item"><a href="/papers/conditional-memory-offloading/" class="nav-list-link">Engram Offloading in LLM Inference</a></li><li class="nav-list-item"><a href="/papers/b300-gb300-cluster-architecture/" class="nav-list-link">NVIDIA DGX B300 vs GB300 NVL72 Cluster Architecture Comparison</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-2node-cluster-setup/" class="nav-list-link">DGX Spark 2-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-3node-cluster-setup/" class="nav-list-link">DGX Spark 3-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">DGX Spark 4-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-hpc-developer-kit-setup/" class="nav-list-link">DGX Spark HPC Developer Kit Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-8node-cluster-setup/" class="nav-list-link">DGX Spark 8-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/qwen3.6-27b-dgx-spark-benchmark/" class="nav-list-link">Qwen3.6-27B DGX Spark Benchmark</a></li><li class="nav-list-item"><a href="/papers/qwen3.6-27b-dgx-spark-scaling/" class="nav-list-link">Qwen3.6-27B DGX Spark Cluster Scaling</a></li><li class="nav-list-item"><a href="/papers/kv-cache-offloading-lmcache/" class="nav-list-link">KV Cache Offloading with LMCache in LLM Inference</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-link-speed-tensor-parallel/" class="nav-list-link">Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-switchless-ring-tensor-parallel/" class="nav-list-link">TP4 Inference on a 4× DGX Spark Cluster Without a Switch</a></li><li class="nav-list-item"><a href="/papers/jev-open-weight-alternatives/" class="nav-list-link">The First Open-Weight Alternatives to Jev</a></li><li class="nav-list-item"><a href="/papers/system-one-production-readiness/" class="nav-list-link">System One in Production: Decision Quality, Reliability and Performance on DGX Spark with vLLM and SGLang</a></li><li class="nav-list-item"><a href="/papers/deepseek-v4.1-flash-4spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 4× DGX Spark Deployment</a></li><li class="nav-list-item"><a href="/papers/deepseek-v4.1-flash-8spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment</a></li><li class="nav-list-item"><a href="/papers/kimi-k3-dgx-b300-inference-benchmark/" class="nav-list-link">Kimi K3 Inference Benchmark on DGX-B300</a></li></ul></li><li class="nav-list-item"><a href="/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/device-advisor/" class="nav-list-link">Device Advisor</a></li><li class="nav-list-item"><a href="/changelog/" class="nav-list-link">Changelog</a></li></ul>
+    </button>
+    <a href="/papers/" class="nav-list-link">White <span class="oz-nav-nw">Papers&nbsp;<span class="oz-nav-n">(20)</span></span></a><ul class="nav-list"><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Research <span class="oz-nav-n">(11)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/papers/llm-supply-chain-security/" class="nav-list-link">Supply Chain Attacks in LLM Runtime Environments</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-switchless-ring-tensor-parallel/" class="nav-list-link">TP4 Inference on a 4× DGX Spark Cluster Without a Switch</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/system-one-production-readiness/" class="nav-list-link">System One in Production: Decision Quality, Reliability and Performance on DGX Spark with vLLM and SGLang</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/kv-cache-offloading-lmcache/" class="nav-list-link">KV Cache Offloading with LMCache in LLM Inference</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-link-speed-tensor-parallel/" class="nav-list-link">Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/jev-open-weight-alternatives/" class="nav-list-link">The First Open-Weight Alternatives to Jev</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/conditional-memory-offloading/" class="nav-list-link">Engram Offloading in LLM Inference</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/b300-gb300-cluster-architecture/" class="nav-list-link">NVIDIA DGX B300 vs GB300 NVL72 Cluster Architecture Comparison</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/kimi-k3-dgx-b300-inference-benchmark/" class="nav-list-link">Kimi K3 Inference Benchmark on DGX-B300</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/qwen3.6-27b-dgx-spark-scaling/" class="nav-list-link">Qwen3.6-27B DGX Spark Cluster Scaling</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/qwen3.6-27b-dgx-spark-benchmark/" class="nav-list-link">Qwen3.6-27B DGX Spark Benchmark</a>
+            </li></ul>
+        </li><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Guides <span class="oz-nav-n">(2)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/papers/llm-quantization-selection/" class="nav-list-link">LLM Quantization Selection Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/local-llm-guide/" class="nav-list-link">Local LLM Usage Guide</a>
+            </li></ul>
+        </li><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Setup & Deployment <span class="oz-nav-n">(7)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/papers/dgx-spark-hpc-developer-kit-setup/" class="nav-list-link">DGX Spark HPC Developer Kit Setup Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/deepseek-v4.1-flash-8spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/deepseek-v4.1-flash-4spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 4× DGX Spark Deployment</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-3node-cluster-setup/" class="nav-list-link">DGX Spark 3-Node AI Cluster Setup Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-2node-cluster-setup/" class="nav-list-link">DGX Spark 2-Node AI Cluster Setup Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-8node-cluster-setup/" class="nav-list-link">DGX Spark 8-Node AI Cluster Setup Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">DGX Spark 4-Node AI Cluster Setup Guide</a>
+            </li></ul>
+        </li></ul></li><li class="nav-list-item">
+    <a href="/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(140)</span></span></a></li><li class="nav-list-item">
+    <a href="/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(181)</span></span></a></li><li class="nav-list-item">
+    <a href="/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(140)</span></span></a></li><li class="nav-list-item">
+    <a href="/device-advisor/" class="nav-list-link">Device Advisor</a></li><li class="nav-list-item">
+    <a href="/changelog/" class="nav-list-link">Changelog</a></li></ul>
 
   
 </nav>
@@ -266,7 +323,7 @@
     <div class="main-content-wrap">
       <nav aria-label="Breadcrumb" class="breadcrumb-nav">
   <ol class="breadcrumb-nav-list">
-    <li class="breadcrumb-nav-list-item"><a href="/papers/">White Papers</a></li>
+    <li class="breadcrumb-nav-list-item"><a href="/papers/">White <span class="oz-nav-nw">Papers&nbsp;<span class="oz-nav-n">(20)</span></span></a></li>
     <li class="breadcrumb-nav-list-item"><span>TP4 Inference on a 4× DGX Spark Cluster Without a Switch</span></li>
   </ol>
 </nav>
@@ -278,6 +335,25 @@
 <strong>Scope:</strong> Why tensor-parallel (TP) inference on four DGX Sparks needs only the links between neighbouring Sparks, how to cable and configure four Sparks as a ring without a switch, the NCCL settings that keep all communication on that ring, and a measured comparison of the ring against a 200 Gb/s switch on identically configured Sparks, with DeepSeek-V4.1-Flash on vLLM and GLM-5.3-Flash on SGLang at TP4.
 <strong>Note:</strong> The measurements apply to the models, inference engines, versions and settings listed in Section 4. The reasoning of Part I and the procedure of Part III carry over to other models and engines that meet the conditions of Section 8.6; the measured numbers do not.</p>
 </blockquote>
+
+<aside class="oz-updates" data-oz-updates="" aria-label="Updates to this page">
+<p class="oz-upd-head"><span>Published 30 November 2026</span><span class="oz-upd-sep" aria-hidden="true"> · </span><span><strong>Last updated 1 December 2026</strong></span></p>
+<ol class="oz-upd-list">
+<li class="oz-upd-entry" id="update-2026-12-01"><span class="oz-upd-date">1 December 2026</span><span class="oz-upd-tag oz-upd-tag--section">Section added</span><span class="oz-upd-body">Section 10 now answers whether you still need a switch: the ring is enough for one model with tensor parallelism across all four Sparks, and a table lists the workloads that still need one.<span class="oz-upd-secs"><a class="oz-upd-sec" href="#still-need-a-switch">10. Do You Still Need a Switch?</a></span></span></li>
+</ol>
+</aside>
+<script>
+(function () {
+  function open() {
+    var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el || !el.classList.contains("oz-upd-entry")) return;
+    for (var d = el.parentNode; d; d = d.parentNode) if (d.tagName === "DETAILS") d.open = true;
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  open();
+  window.addEventListener("hashchange", open);
+})();
+</script>
 
 <p><em>Prepared by: <strong>Aetherix B.V.</strong> — Trusted Jetson Hardware Provider for Edge AI</em></p><hr />
 <h2 class="no_toc" id="table-of-contents">
@@ -345,7 +421,7 @@
         </ul>
       </li>
       <li><a href="#9-returning-to-a-switch" id="markdown-toc-9-returning-to-a-switch">9. Returning to a Switch</a></li>
-      <li><a href="#10-do-you-still-need-a-switch" id="markdown-toc-10-do-you-still-need-a-switch">10. Do You Still Need a Switch?</a></li>
+      <li><a href="#still-need-a-switch" id="markdown-toc-still-need-a-switch">10. Do You Still Need a Switch?</a></li>
       <li><a href="#11-limits-and-points-to-consider" id="markdown-toc-11-limits-and-points-to-consider">11. Limits and Points to Consider</a>        <ul>
           <li><a href="#common-mistakes-when-building-the-ring" id="markdown-toc-common-mistakes-when-building-the-ring">Common mistakes when building the ring</a></li>
           <li><a href="#checklist-for-moving-a-tp4-deployment-to-a-ring" id="markdown-toc-checklist-for-moving-a-tp4-deployment-to-a-ring">Checklist for moving a TP4 deployment to a ring</a></li>
@@ -1467,13 +1543,13 @@ docker <span class="nb">exec</span> <span class="nv">$c</span> <span class="nb">
 </code></pre></div></div>
 
 <p>Then recable port 1 of every Spark to its switch port, reboot all four with the cables in place, restore the switched recipe, and check the links with <code class="language-plaintext highlighter-rouge">ib_write_bw</code> before launching.</p><hr />
-<h2 id="10-do-you-still-need-a-switch">
+<h2 id="still-need-a-switch">
   
   
-    <a href="#10-do-you-still-need-a-switch" class="anchor-heading" aria-labelledby="10-do-you-still-need-a-switch"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 10. Do You Still Need a Switch?
+    <a href="#still-need-a-switch" class="anchor-heading" aria-labelledby="still-need-a-switch"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 10. Do You Still Need a Switch?
   
   
-</h2>
+</h2><p class="oz-upd-mark" data-type="section"><a href="#update-2026-12-01">Added 1 December 2026</a></p>
     
 
 <p>For the most common use of a four-Spark cluster, <strong>one model served with tensor parallelism across all four Sparks, the ring is enough</strong>. It runs TP4 at the speed of a 200 Gb/s switch (Section 5), and a switched deployment moves over with its images, model files and engine settings unchanged (Section 8).</p>

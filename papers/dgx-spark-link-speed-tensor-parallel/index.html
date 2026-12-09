@@ -15,8 +15,8 @@
   
 
 .site-nav > ul.nav-list:first-child > li > a,
-.site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(14)) > a,
-.site-nav > ul.nav-list:first-child > li > ul > li > ul > li > a {
+.site-nav > ul.nav-list:first-child > li > ul > li > a,
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(5)) > a {
   background-image: none;
 }
 
@@ -25,14 +25,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(14) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(1) > ul > li:nth-child(5) > a {
   font-weight: 600;
   text-decoration: none;
 }.site-nav > ul.nav-list:first-child > li:nth-child(3) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(14) > button svg {
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(1) > button svg {
   transform: rotate(-90deg);
 }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(14) > ul.nav-list {
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(1) > ul.nav-list {
   display: block;
 }
   </style>
@@ -76,7 +76,7 @@
 
   
 <!-- Google tag (gtag.js) + Consent Mode v2 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLN33085T"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-FV2RMG1NQY"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -177,7 +177,7 @@
   
     <div class="side-bar">
   <div class="site-header" role="banner">
-    <a href="/" class="site-title lh-tight">
+    <a href="https://aetherix.com/" class="site-title lh-tight">
   <div class="site-logo" role="img" aria-label="Aetherix White Papers"></div>
 
 </a>
@@ -189,9 +189,66 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/about/" class="nav-list-link">About</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in White Papers category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item">
+    <a href="/" class="nav-list-link">Home</a></li><li class="nav-list-item">
+    <a href="/about/" class="nav-list-link">About</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in White Papers category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/papers/" class="nav-list-link">White Papers</a><ul class="nav-list"><li class="nav-list-item"><a href="/papers/local-llm-guide/" class="nav-list-link">Local LLM Usage Guide</a></li><li class="nav-list-item"><a href="/papers/llm-supply-chain-security/" class="nav-list-link">Supply Chain Attacks in LLM Runtime Environments</a></li><li class="nav-list-item"><a href="/papers/llm-quantization-selection/" class="nav-list-link">LLM Quantization Selection Guide</a></li><li class="nav-list-item"><a href="/papers/conditional-memory-offloading/" class="nav-list-link">Engram Offloading in LLM Inference</a></li><li class="nav-list-item"><a href="/papers/b300-gb300-cluster-architecture/" class="nav-list-link">NVIDIA DGX B300 vs GB300 NVL72 Cluster Architecture Comparison</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-2node-cluster-setup/" class="nav-list-link">DGX Spark 2-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-3node-cluster-setup/" class="nav-list-link">DGX Spark 3-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">DGX Spark 4-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-hpc-developer-kit-setup/" class="nav-list-link">DGX Spark HPC Developer Kit Setup Guide</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-8node-cluster-setup/" class="nav-list-link">DGX Spark 8-Node AI Cluster Setup Guide</a></li><li class="nav-list-item"><a href="/papers/qwen3.6-27b-dgx-spark-benchmark/" class="nav-list-link">Qwen3.6-27B DGX Spark Benchmark</a></li><li class="nav-list-item"><a href="/papers/qwen3.6-27b-dgx-spark-scaling/" class="nav-list-link">Qwen3.6-27B DGX Spark Cluster Scaling</a></li><li class="nav-list-item"><a href="/papers/kv-cache-offloading-lmcache/" class="nav-list-link">KV Cache Offloading with LMCache in LLM Inference</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-link-speed-tensor-parallel/" class="nav-list-link">Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)</a></li><li class="nav-list-item"><a href="/papers/dgx-spark-switchless-ring-tensor-parallel/" class="nav-list-link">TP4 Inference on a 4× DGX Spark Cluster Without a Switch</a></li><li class="nav-list-item"><a href="/papers/jev-open-weight-alternatives/" class="nav-list-link">The First Open-Weight Alternatives to Jev</a></li><li class="nav-list-item"><a href="/papers/system-one-production-readiness/" class="nav-list-link">System One in Production: Decision Quality, Reliability and Performance on DGX Spark with vLLM and SGLang</a></li><li class="nav-list-item"><a href="/papers/deepseek-v4.1-flash-4spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 4× DGX Spark Deployment</a></li><li class="nav-list-item"><a href="/papers/deepseek-v4.1-flash-8spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment</a></li><li class="nav-list-item"><a href="/papers/kimi-k3-dgx-b300-inference-benchmark/" class="nav-list-link">Kimi K3 Inference Benchmark on DGX-B300</a></li></ul></li><li class="nav-list-item"><a href="/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/device-advisor/" class="nav-list-link">Device Advisor</a></li><li class="nav-list-item"><a href="/changelog/" class="nav-list-link">Changelog</a></li></ul>
+    </button>
+    <a href="/papers/" class="nav-list-link">White <span class="oz-nav-nw">Papers&nbsp;<span class="oz-nav-n">(20)</span></span></a><ul class="nav-list"><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Research <span class="oz-nav-n">(11)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/papers/llm-supply-chain-security/" class="nav-list-link">Supply Chain Attacks in LLM Runtime Environments</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-switchless-ring-tensor-parallel/" class="nav-list-link">TP4 Inference on a 4× DGX Spark Cluster Without a Switch</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/system-one-production-readiness/" class="nav-list-link">System One in Production: Decision Quality, Reliability and Performance on DGX Spark with vLLM and SGLang</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/kv-cache-offloading-lmcache/" class="nav-list-link">KV Cache Offloading with LMCache in LLM Inference</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-link-speed-tensor-parallel/" class="nav-list-link">Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/jev-open-weight-alternatives/" class="nav-list-link">The First Open-Weight Alternatives to Jev</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/conditional-memory-offloading/" class="nav-list-link">Engram Offloading in LLM Inference</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/b300-gb300-cluster-architecture/" class="nav-list-link">NVIDIA DGX B300 vs GB300 NVL72 Cluster Architecture Comparison</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/kimi-k3-dgx-b300-inference-benchmark/" class="nav-list-link">Kimi K3 Inference Benchmark on DGX-B300</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/qwen3.6-27b-dgx-spark-scaling/" class="nav-list-link">Qwen3.6-27B DGX Spark Cluster Scaling</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/qwen3.6-27b-dgx-spark-benchmark/" class="nav-list-link">Qwen3.6-27B DGX Spark Benchmark</a>
+            </li></ul>
+        </li><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Guides <span class="oz-nav-n">(2)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/papers/llm-quantization-selection/" class="nav-list-link">LLM Quantization Selection Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/local-llm-guide/" class="nav-list-link">Local LLM Usage Guide</a>
+            </li></ul>
+        </li><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Setup & Deployment <span class="oz-nav-n">(7)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/papers/dgx-spark-hpc-developer-kit-setup/" class="nav-list-link">DGX Spark HPC Developer Kit Setup Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/deepseek-v4.1-flash-8spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/deepseek-v4.1-flash-4spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash 4× DGX Spark Deployment</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-3node-cluster-setup/" class="nav-list-link">DGX Spark 3-Node AI Cluster Setup Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-2node-cluster-setup/" class="nav-list-link">DGX Spark 2-Node AI Cluster Setup Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-8node-cluster-setup/" class="nav-list-link">DGX Spark 8-Node AI Cluster Setup Guide</a>
+            </li><li class="nav-list-item">
+              <a href="/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">DGX Spark 4-Node AI Cluster Setup Guide</a>
+            </li></ul>
+        </li></ul></li><li class="nav-list-item">
+    <a href="/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(140)</span></span></a></li><li class="nav-list-item">
+    <a href="/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(181)</span></span></a></li><li class="nav-list-item">
+    <a href="/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(140)</span></span></a></li><li class="nav-list-item">
+    <a href="/device-advisor/" class="nav-list-link">Device Advisor</a></li><li class="nav-list-item">
+    <a href="/changelog/" class="nav-list-link">Changelog</a></li></ul>
 
   
 </nav>
@@ -266,7 +323,7 @@
     <div class="main-content-wrap">
       <nav aria-label="Breadcrumb" class="breadcrumb-nav">
   <ol class="breadcrumb-nav-list">
-    <li class="breadcrumb-nav-list-item"><a href="/papers/">White Papers</a></li>
+    <li class="breadcrumb-nav-list-item"><a href="/papers/">White <span class="oz-nav-nw">Papers&nbsp;<span class="oz-nav-n">(20)</span></span></a></li>
     <li class="breadcrumb-nav-list-item"><span>Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)</span></li>
   </ol>
 </nav>
@@ -278,6 +335,25 @@
 <strong>Scope:</strong> How tensor-parallel (TP) inference uses the network between DGX Spark systems, how to estimate the effect of halving the link speed from the model’s architecture and the inference engine’s settings, a measured comparison of 200 Gb/s and emulated 100 Gb/s links on 8× DGX Spark with GLM-5.3 at TP8, and of 200 Gb/s and real 100 Gb/s links on 4× DGX Spark with GLM-5.3-Flash at TP4.
 <strong>Note:</strong> The measurements apply to the models, inference engines, versions and settings listed in Sections 7 and 12. The estimation method of Sections 3–6 carries over to other models and settings; the measured numbers do not.</p>
 </blockquote>
+
+<aside class="oz-updates" data-oz-updates="" aria-label="Updates to this page">
+<p class="oz-upd-head"><span>Published 15 October 2026</span><span class="oz-upd-sep" aria-hidden="true"> · </span><span><strong>Last updated 24 November 2026</strong></span></p>
+<ol class="oz-upd-list">
+<li class="oz-upd-entry" id="update-2026-11-24"><span class="oz-upd-date">24 November 2026</span><span class="oz-upd-tag oz-upd-tag--measurements">New measurements</span><span class="oz-upd-body">A third part measures real 100 Gb/s links: how four Sparks were moved onto one 4 × 100G breakout cable, and 200 Gb/s against real 100 Gb/s on 4× DGX Spark with GLM-5.3-Flash at TP4, compared with the estimate.<span class="oz-upd-secs"><a class="oz-upd-sec" href="#real-100g-links">11. Building Real 100 Gb/s Links</a><a class="oz-upd-sec" href="#real-100g-results">13. Results: 200 Gb/s vs Real 100 Gb/s at TP4</a></span></span></li>
+</ol>
+</aside>
+<script>
+(function () {
+  function open() {
+    var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el || !el.classList.contains("oz-upd-entry")) return;
+    for (var d = el.parentNode; d; d = d.parentNode) if (d.tagName === "DETAILS") d.open = true;
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  open();
+  window.addEventListener("hashchange", open);
+})();
+</script>
 
 <p><em>Prepared by: <strong>Aetherix B.V.</strong> — Trusted Jetson Hardware Provider for Edge AI</em></p><hr />
 <h2 class="no_toc" id="table-of-contents">
@@ -350,7 +426,7 @@
     </ul>
   </li>
   <li><a href="#part-iii-real-100-gbs-links" id="markdown-toc-part-iii-real-100-gbs-links">Part III: Real 100 Gb/s Links</a>    <ul>
-      <li><a href="#11-building-real-100-gbs-links" id="markdown-toc-11-building-real-100-gbs-links">11. Building Real 100 Gb/s Links</a>        <ul>
+      <li><a href="#real-100g-links" id="markdown-toc-real-100g-links">11. Building Real 100 Gb/s Links</a>        <ul>
           <li><a href="#111-the-cable-and-the-switch-links" id="markdown-toc-111-the-cable-and-the-switch-links">11.1. The cable and the switch links</a></li>
           <li><a href="#112-moving-four-sparks-onto-one-socket" id="markdown-toc-112-moving-four-sparks-onto-one-socket">11.2. Moving four Sparks onto one socket</a></li>
           <li><a href="#113-the-change-step-by-step" id="markdown-toc-113-the-change-step-by-step">11.3. The change, step by step</a></li>
@@ -365,7 +441,7 @@
           <li><a href="#124-test-plan-and-measurements" id="markdown-toc-124-test-plan-and-measurements">12.4. Test plan and measurements</a></li>
         </ul>
       </li>
-      <li><a href="#13-results-200-gbs-vs-real-100-gbs-at-tp4" id="markdown-toc-13-results-200-gbs-vs-real-100-gbs-at-tp4">13. Results: 200 Gb/s vs Real 100 Gb/s at TP4</a>        <ul>
+      <li><a href="#real-100g-results" id="markdown-toc-real-100g-results">13. Results: 200 Gb/s vs Real 100 Gb/s at TP4</a>        <ul>
           <li><a href="#131-the-traffic-in-each-test" id="markdown-toc-131-the-traffic-in-each-test">13.1. The traffic in each test</a></li>
           <li><a href="#132-traffic-per-prompt-token" id="markdown-toc-132-traffic-per-prompt-token">13.2. Traffic per prompt token</a></li>
           <li><a href="#133-ttft" id="markdown-toc-133-ttft">13.3. TTFT</a></li>
@@ -1460,13 +1536,13 @@
   
 </h1>
     
-<h2 id="11-building-real-100-gbs-links">
+<h2 id="real-100g-links">
   
   
-    <a href="#11-building-real-100-gbs-links" class="anchor-heading" aria-labelledby="11-building-real-100-gbs-links"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 11. Building Real 100 Gb/s Links
+    <a href="#real-100g-links" class="anchor-heading" aria-labelledby="real-100g-links"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 11. Building Real 100 Gb/s Links
   
   
-</h2>
+</h2><p class="oz-upd-mark" data-type="measurements"><a href="#update-2026-11-24">Measurements added 24 November 2026</a></p>
     
 
 <p>Once a workload’s result on the emulated link is acceptable, the next step is to try real 100 Gb/s links. The four-Spark experiment tests how closely the same estimation method predicts the first-token delay on real cables.</p>
@@ -1843,13 +1919,13 @@
 <p>The test plan, the measured quantities and the precautions are those of Sections 7.4–7.6: tests P1 to P6, one warm-up round and three measured rounds each, 1,024 output tokens, identical prompts, and the RDMA counters of one Spark recorded every millisecond on the same clock as the requests. The 200 Gb/s and 100 Gb/s runs took place on consecutive days, each on its own launch of the model. During the 200 Gb/s run, one Spark lost power in P5; P5 was measured after the model was relaunched, and P6 was not measured at 200 Gb/s.</p>
 
 <p>At both link speeds, NCCL spread its traffic evenly over the two network interfaces of every Spark (49.9% and 50.1%).</p><hr />
-<h2 id="13-results-200-gbs-vs-real-100-gbs-at-tp4">
+<h2 id="real-100g-results">
   
   
-    <a href="#13-results-200-gbs-vs-real-100-gbs-at-tp4" class="anchor-heading" aria-labelledby="13-results-200-gbs-vs-real-100-gbs-at-tp4"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 13. Results: 200 Gb/s vs Real 100 Gb/s at TP4
+    <a href="#real-100g-results" class="anchor-heading" aria-labelledby="real-100g-results"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 13. Results: 200 Gb/s vs Real 100 Gb/s at TP4
   
   
-</h2>
+</h2><p class="oz-upd-mark" data-type="measurements"><a href="#update-2026-11-24">Measurements added 24 November 2026</a></p>
     
 <h3 id="131-the-traffic-in-each-test">
   

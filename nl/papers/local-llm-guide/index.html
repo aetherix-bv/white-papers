@@ -15,8 +15,8 @@
   
 
 .site-nav > ul.nav-list:first-child > li > a,
-.site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(1)) > a,
-.site-nav > ul.nav-list:first-child > li > ul > li > ul > li > a {
+.site-nav > ul.nav-list:first-child > li > ul > li > a,
+.site-nav > ul.nav-list:first-child > li > ul > li > ul > li:not(:nth-child(2)) > a {
   background-image: none;
 }
 
@@ -25,14 +25,14 @@
   background-image: none;
 }
 
-.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(1) > a {
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(2) > ul > li:nth-child(2) > a {
   font-weight: 600;
   text-decoration: none;
 }.site-nav > ul.nav-list:first-child > li:nth-child(3) > button svg,
-.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(1) > button svg {
+.site-nav > ul.nav-list:first-child > li:nth-child(3) > ul > li:nth-child(2) > button svg {
   transform: rotate(-90deg);
 }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list,
-.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(1) > ul.nav-list {
+.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(3) > ul.nav-list > li.nav-list-item:nth-child(2) > ul.nav-list {
   display: block;
 }
   </style>
@@ -76,7 +76,7 @@
 
   
 <!-- Google tag (gtag.js) + Consent Mode v2 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLN33085T"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-FV2RMG1NQY"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -187,7 +187,7 @@
   
     <div class="side-bar">
   <div class="site-header" role="banner">
-    <a href="/nl/" class="site-title lh-tight">
+    <a href="https://aetherix.com/" class="site-title lh-tight">
   <div class="site-logo" role="img" aria-label="Aetherix White Papers"></div>
 
 </a>
@@ -199,9 +199,66 @@
   <nav aria-label="Main" id="site-nav" class="site-nav">
   
   
-    <ul class="nav-list"><li class="nav-list-item"><a href="/nl/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/nl/about/" class="nav-list-link">Over ons</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in White Papers category" aria-pressed="false">
+    <ul class="nav-list"><li class="nav-list-item">
+    <a href="/nl/" class="nav-list-link">Home</a></li><li class="nav-list-item">
+    <a href="/nl/about/" class="nav-list-link">Over ons</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="toggle items in White Papers category" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
-    </button><a href="/nl/papers/" class="nav-list-link">White Papers</a><ul class="nav-list"><li class="nav-list-item"><a href="/nl/papers/local-llm-guide/" class="nav-list-link">Handleiding voor lokaal LLM-gebruik</a></li><li class="nav-list-item"><a href="/nl/papers/llm-supply-chain-security/" class="nav-list-link">Supplychainaanvallen in LLM-uitvoeringsomgevingen</a></li><li class="nav-list-item"><a href="/nl/papers/llm-quantization-selection/" class="nav-list-link">Keuzegids voor LLM-kwantisatie</a></li><li class="nav-list-item"><a href="/nl/papers/conditional-memory-offloading/" class="nav-list-link">Engram-offloading bij LLM-inferentie</a></li><li class="nav-list-item"><a href="/nl/papers/b300-gb300-cluster-architecture/" class="nav-list-link">NVIDIA DGX B300 vs GB300 NVL72: vergelijking van clusterarchitecturen</a></li><li class="nav-list-item"><a href="/nl/papers/dgx-spark-2node-cluster-setup/" class="nav-list-link">Installatiehandleiding voor een DGX Spark AI-cluster met 2 nodes</a></li><li class="nav-list-item"><a href="/nl/papers/dgx-spark-3node-cluster-setup/" class="nav-list-link">Installatiehandleiding voor een DGX Spark AI-cluster met 3 nodes</a></li><li class="nav-list-item"><a href="/nl/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">Installatiehandleiding voor een DGX Spark AI-cluster met 4 nodes</a></li><li class="nav-list-item"><a href="/nl/papers/dgx-spark-hpc-developer-kit-setup/" class="nav-list-link">Installatiehandleiding voor de DGX Spark HPC Developer Kit</a></li><li class="nav-list-item"><a href="/nl/papers/dgx-spark-8node-cluster-setup/" class="nav-list-link">Installatiehandleiding voor een DGX Spark AI-cluster met 8 nodes</a></li><li class="nav-list-item"><a href="/nl/papers/qwen3.6-27b-dgx-spark-benchmark/" class="nav-list-link">Qwen3.6-27B DGX Spark-benchmark</a></li><li class="nav-list-item"><a href="/nl/papers/qwen3.6-27b-dgx-spark-scaling/" class="nav-list-link">Schaling van Qwen3.6-27B op een DGX Spark-cluster</a></li><li class="nav-list-item"><a href="/nl/papers/kv-cache-offloading-lmcache/" class="nav-list-link">Offloading van de KV-cache met LMCache bij LLM-inferentie</a></li><li class="nav-list-item"><a href="/nl/papers/dgx-spark-link-speed-tensor-parallel/" class="nav-list-link">Netwerklinksnelheid voor tensorparallelle inferentie op DGX Sparks (200G vs 100G)</a></li><li class="nav-list-item"><a href="/nl/papers/dgx-spark-switchless-ring-tensor-parallel/" class="nav-list-link">TP4-inferentie op vier DGX Sparks zonder switch</a></li><li class="nav-list-item"><a href="/nl/papers/jev-open-weight-alternatives/" class="nav-list-link">De eerste open-gewichtsalternatieven voor Jev</a></li><li class="nav-list-item"><a href="/nl/papers/system-one-production-readiness/" class="nav-list-link">System One in productie: besliskwaliteit, betrouwbaarheid en prestaties op DGX Spark met vLLM en SGLang</a></li><li class="nav-list-item"><a href="/nl/papers/deepseek-v4.1-flash-4spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash-deployment op 4× DGX Spark</a></li><li class="nav-list-item"><a href="/nl/papers/deepseek-v4.1-flash-8spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash-deployment op 8× DGX Spark met TP8</a></li><li class="nav-list-item"><a href="/nl/papers/kimi-k3-dgx-b300-inference-benchmark/" class="nav-list-link">Kimi K3-inferentiebenchmark op DGX-B300</a></li></ul></li><li class="nav-list-item"><a href="/nl/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/nl/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/nl/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark Explorer</a></li><li class="nav-list-item"><a href="/nl/device-advisor/" class="nav-list-link">Apparaatadvies</a></li><li class="nav-list-item"><a href="/nl/changelog/" class="nav-list-link">Wijzigingslogboek</a></li></ul>
+    </button>
+    <a href="/nl/papers/" class="nav-list-link">White <span class="oz-nav-nw">Papers&nbsp;<span class="oz-nav-n">(20)</span></span></a><ul class="nav-list"><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Onderzoek <span class="oz-nav-n">(11)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/nl/papers/llm-supply-chain-security/" class="nav-list-link">Supplychainaanvallen in LLM-uitvoeringsomgevingen</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/dgx-spark-switchless-ring-tensor-parallel/" class="nav-list-link">TP4-inferentie op vier DGX Sparks zonder switch</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/system-one-production-readiness/" class="nav-list-link">System One in productie: besliskwaliteit, betrouwbaarheid en prestaties op DGX Spark met vLLM en SGLang</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/kv-cache-offloading-lmcache/" class="nav-list-link">Offloading van de KV-cache met LMCache bij LLM-inferentie</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/dgx-spark-link-speed-tensor-parallel/" class="nav-list-link">Netwerklinksnelheid voor tensorparallelle inferentie op DGX Sparks (200G vs 100G)</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/jev-open-weight-alternatives/" class="nav-list-link">De eerste open-gewichtsalternatieven voor Jev</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/conditional-memory-offloading/" class="nav-list-link">Engram-offloading bij LLM-inferentie</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/b300-gb300-cluster-architecture/" class="nav-list-link">NVIDIA DGX B300 vs GB300 NVL72: vergelijking van clusterarchitecturen</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/kimi-k3-dgx-b300-inference-benchmark/" class="nav-list-link">Kimi K3-inferentiebenchmark op DGX-B300</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/qwen3.6-27b-dgx-spark-scaling/" class="nav-list-link">Schaling van Qwen3.6-27B op een DGX Spark-cluster</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/qwen3.6-27b-dgx-spark-benchmark/" class="nav-list-link">Qwen3.6-27B DGX Spark-benchmark</a>
+            </li></ul>
+        </li><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Handleidingen <span class="oz-nav-n">(2)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/nl/papers/llm-quantization-selection/" class="nav-list-link">Keuzegids voor LLM-kwantisatie</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/local-llm-guide/" class="nav-list-link">Handleiding voor lokaal LLM-gebruik</a>
+            </li></ul>
+        </li><li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>Installatie en deployment <span class="oz-nav-n">(7)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list"><li class="nav-list-item">
+              <a href="/nl/papers/dgx-spark-hpc-developer-kit-setup/" class="nav-list-link">Installatiehandleiding voor de DGX Spark HPC Developer Kit</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/deepseek-v4.1-flash-8spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash-deployment op 8× DGX Spark met TP8</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/deepseek-v4.1-flash-4spark-deployment/" class="nav-list-link">DeepSeek-V4.1-Flash-deployment op 4× DGX Spark</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/dgx-spark-3node-cluster-setup/" class="nav-list-link">Installatiehandleiding voor een DGX Spark AI-cluster met 3 nodes</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/dgx-spark-2node-cluster-setup/" class="nav-list-link">Installatiehandleiding voor een DGX Spark AI-cluster met 2 nodes</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/dgx-spark-8node-cluster-setup/" class="nav-list-link">Installatiehandleiding voor een DGX Spark AI-cluster met 8 nodes</a>
+            </li><li class="nav-list-item">
+              <a href="/nl/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">Installatiehandleiding voor een DGX Spark AI-cluster met 4 nodes</a>
+            </li></ul>
+        </li></ul></li><li class="nav-list-item">
+    <a href="/nl/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(140)</span></span></a></li><li class="nav-list-item">
+    <a href="/nl/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(181)</span></span></a></li><li class="nav-list-item">
+    <a href="/nl/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(140)</span></span></a></li><li class="nav-list-item">
+    <a href="/nl/device-advisor/" class="nav-list-link">Apparaatadvies</a></li><li class="nav-list-item">
+    <a href="/nl/changelog/" class="nav-list-link">Wijzigingslogboek</a></li></ul>
 
   
 </nav>
@@ -276,7 +333,7 @@
     <div class="main-content-wrap">
       <nav aria-label="Breadcrumb" class="breadcrumb-nav">
   <ol class="breadcrumb-nav-list">
-    <li class="breadcrumb-nav-list-item"><a href="/nl/papers/">White Papers</a></li>
+    <li class="breadcrumb-nav-list-item"></li>
     <li class="breadcrumb-nav-list-item"><span>Handleiding voor lokaal LLM-gebruik</span></li>
   </ol>
 </nav>
@@ -287,7 +344,26 @@
   <p><strong>Publicatiedatum:</strong> juni 2026
 <strong>Reikwijdte:</strong> Een integrale beslisgids die begint bij de vraag waarom een lokale LLM nodig is en voor wie, en doorloopt tot en met de keuze van hardware → model → software.
 <strong>Opmerking:</strong> Dit vakgebied verandert zelfs op korte termijn zeer sterk. De productnamen, prijzen en benchmarkresultaten hieronder gelden per juni 2026; wat blijft, zijn niet de namen, maar de categorieën en de beslislogica. Aan de hardwarekant wordt bewust alleen NVIDIA behandeld — de belangrijkste reden is het CUDA-ecosysteem (zie paragraaf 4.1).</p>
-</blockquote><hr />
+</blockquote>
+
+<aside class="oz-updates" data-oz-updates="" aria-label="Updates van deze pagina">
+<p class="oz-upd-head"><span>Gepubliceerd op 30 juni 2026</span><span class="oz-upd-sep" aria-hidden="true"> · </span><span><strong>Laatst bijgewerkt op 16 juli 2026</strong></span></p>
+<ol class="oz-upd-list">
+<li class="oz-upd-entry" id="update-2026-07-16"><span class="oz-upd-date">16 juli 2026</span><span class="oz-upd-tag oz-upd-tag--section">Nieuwe sectie</span><span class="oz-upd-body">Paragraaf 4.2 onderscheidt nu pre-training van volledige fine-tuning: vier niveaus in plaats van drie, met het risico van catastrophic forgetting en hoe u dat beperkt. Een nieuw Scenario F2 behandelt diepgaande domeinaanpassing met een volledige fine-tune.<span class="oz-upd-secs"><a class="oz-upd-sec" href="#training-or-inference">4.2. Eerste beslissing: training of inferentie?</a></span></span></li>
+</ol>
+</aside>
+<script>
+(function () {
+  function open() {
+    var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el || !el.classList.contains("oz-upd-entry")) return;
+    for (var d = el.parentNode; d; d = d.parentNode) if (d.tagName === "DETAILS") d.open = true;
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  open();
+  window.addEventListener("hashchange", open);
+})();
+</script><hr />
 <h2 class="no_toc" id="inhoudsopgave">
   
   
@@ -311,7 +387,7 @@
   <li><a href="#3-wie-heeft-het-nodig-doelgroepen-en-scenarios" id="markdown-toc-3-wie-heeft-het-nodig-doelgroepen-en-scenarios">3. Wie heeft het nodig? (Doelgroepen en scenario’s)</a></li>
   <li><a href="#4-hardwarekeuze-nvidia" id="markdown-toc-4-hardwarekeuze-nvidia">4. Hardwarekeuze (NVIDIA)</a>    <ul>
       <li><a href="#41-waarom-nvidia-in-één-woord-cuda" id="markdown-toc-41-waarom-nvidia-in-één-woord-cuda">4.1. Waarom NVIDIA? In één woord: CUDA</a></li>
-      <li><a href="#42-eerste-beslissing-training-of-inferentie" id="markdown-toc-42-eerste-beslissing-training-of-inferentie">4.2. Eerste beslissing: training of inferentie?</a></li>
+      <li><a href="#training-or-inference" id="markdown-toc-training-or-inference">4.2. Eerste beslissing: training of inferentie?</a></li>
       <li><a href="#43-de-doorslaggevende-maatstaf-vram-en-het-totale-geheugenbudget" id="markdown-toc-43-de-doorslaggevende-maatstaf-vram-en-het-totale-geheugenbudget">4.3. De doorslaggevende maatstaf: VRAM (en het totale geheugenbudget)</a></li>
       <li><a href="#44-hoe-inferentie-werkt-en-metrieken-voor-de-servicekwaliteit" id="markdown-toc-44-hoe-inferentie-werkt-en-metrieken-voor-de-servicekwaliteit">4.4. Hoe inferentie werkt en metrieken voor de servicekwaliteit</a></li>
       <li><a href="#45-hardwareklassen-aetherix-catalogus" id="markdown-toc-45-hardwareklassen-aetherix-catalogus">4.5. Hardwareklassen (Aetherix-catalogus)</a></li>
@@ -551,13 +627,13 @@
 </ul>
 
 <p>Daarom wordt in deze hele handleiding aan de hardwarekant alleen NVIDIA behandeld; alternatieve platforms hebben dit niveau van volwassenheid en ecosysteembreedte nog niet bereikt. Waar in de klassieke IT CPU + RAM + opslag vaak volstaat, bepaalt bij LLM’s <strong>de GPU-keuze rechtstreeks of het model überhaupt kan draaien</strong>: VRAM bepaalt de modelgrootte die kan draaien, geheugenbandbreedte (memory bandwidth) bepaalt de snelheid van tokengeneratie en FLOPS bepalen de snelheid van training en inferentie. Verkeerde GPU = het model draait helemaal niet of zeer traag.</p>
-<h3 id="42-eerste-beslissing-training-of-inferentie">
+<h3 id="training-or-inference">
   
   
-    <a href="#42-eerste-beslissing-training-of-inferentie" class="anchor-heading" aria-labelledby="42-eerste-beslissing-training-of-inferentie"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.2. Eerste beslissing: training of inferentie?
+    <a href="#training-or-inference" class="anchor-heading" aria-labelledby="training-or-inference"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> 4.2. Eerste beslissing: training of inferentie?
   
   
-</h3>
+</h3><p class="oz-upd-mark" data-type="section"><a href="#update-2026-07-16">Toegevoegd op 16 juli 2026</a></p>
     
 
 <p>Dit is de <strong>belangrijkste vraag</strong> die de hardwarevereisten bepaalt. Het antwoord op “Wordt er getraind?” bepaalt vanaf het begin de schaal van de hardware die u nodig hebt.</p>
