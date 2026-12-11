@@ -2,8 +2,8 @@
   "attribution": {
     "intelligence_index": "ai-leaderboard.dev — https://www.ai-leaderboard.dev",
     "intelligence_index_snapshot": {
-      "fetched": "2026-12-08",
-      "script": "index-Bn-__V1x.js",
+      "fetched": "2026-12-10",
+      "script": "index-DZci5hFy.js",
       "method": "ai-leaderboard.dev method as of 2026-11-26"
     },
     "note": "The intelligence_index field is computed from data published by ai-leaderboard.dev, with its method, and requires attribution wherever it is shown. Every other field is measured with the CordatusAI LLM Benchmark Tool."
@@ -64,6 +64,11 @@
           "id": "qwen3.8-27b_thor_bf16_vllm",
           "model": "Qwen3.8-27B",
           "path": "thor/qwen3.8-27b_thor_bf16_vllm.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_thor_fp8_vllm_dspark",
+          "model": "Qwen4-35B-A3B",
+          "path": "thor/qwen4-35b-a3b_thor_fp8_vllm_dspark.json"
         }
       ]
     },
@@ -362,6 +367,11 @@
           "id": "minimax-m3.1-flash_4spark_nvfp4_vllm_tp4",
           "model": "MiniMax-M3.1-Flash",
           "path": "4x-dgx-spark/minimax-m3.1-flash_4spark_nvfp4_vllm_tp4.json"
+        },
+        {
+          "id": "deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4",
+          "model": "DeepSeek-V4.1-Flash-1017",
+          "path": "4x-dgx-spark/deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4.json"
         }
       ]
     },

@@ -72,7 +72,7 @@
 
   
 <!-- Google tag (gtag.js) + Consent Mode v2 -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=G-FV2RMG1NQY"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JWLN33085T"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -240,7 +240,7 @@
               <a href="/papers/dgx-spark-4node-cluster-setup/" class="nav-list-link">DGX Spark 4-Node AI Cluster Setup Guide</a>
             </li></ul>
         </li></ul></li><li class="nav-list-item">
-    <a href="/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(140)</span></span></a></li><li class="nav-list-item">
+    <a href="/llm-inference-benchmarks/" class="nav-list-link">LLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(142)</span></span></a></li><li class="nav-list-item">
     <a href="/cv-inference-benchmarks/" class="nav-list-link">CV Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(181)</span></span></a></li><li class="nav-list-item">
     <a href="/vlm-inference-benchmarks/" class="nav-list-link">VLM Inference Benchmark <span class="oz-nav-nw">Explorer&nbsp;<span class="oz-nav-n">(140)</span></span></a></li><li class="nav-list-item">
     <a href="/device-advisor/" class="nav-list-link">Device Advisor</a></li><li class="nav-list-item">
@@ -389,11 +389,11 @@
 
 <div class="oz-changelog oz-changelog--short">
 <ol class="oz-cl-list">
+<li class="oz-cl-entry" data-type="benchmarks"><span class="oz-cl-date">10 December 2026</span><span class="oz-cl-tag oz-cl-tag--benchmarks">New LLM benchmark</span><span class="oz-cl-body"><a class="oz-cl-title" href="/llm-inference-benchmarks/qwen4-35b-a3b/thor/fp8-vllm-tp1-spec7/">Qwen4-35B-A3B — Thor</a><span class="oz-cl-text">Qwen4-35B-A3B on a Jetson AGX Thor: FP8 weights served with vLLM, with DSpark speculative decoding (k=7) and a 256K context, measured up to 16 concurrent requests.</span></span></li>
+<li class="oz-cl-entry" data-type="benchmarks"><span class="oz-cl-date">9 December 2026</span><span class="oz-cl-tag oz-cl-tag--benchmarks">New LLM benchmark</span><span class="oz-cl-body"><a class="oz-cl-title" href="/llm-inference-benchmarks/deepseek-v4-1-flash-1017/4x-dgx-spark/fp8-vllm-tp4-spec5/">DeepSeek-V4.1-Flash-1017 — 4× DGX Spark</a><span class="oz-cl-text">DeepSeek-V4.1-Flash-1017 on four DGX Sparks: FP8 weights served with vLLM at TP=4, with DSpark speculative decoding (k=5) and a 1M context, measured up to 16 concurrent requests.</span></span></li>
 <li class="oz-cl-entry" data-type="update"><span class="oz-cl-date">9 December 2026</span><span class="oz-cl-tag oz-cl-tag--update">Updated white paper</span><span class="oz-cl-body"><a class="oz-cl-title" href="/papers/dgx-spark-switchless-ring-tensor-parallel/#test-tools">TP4 Inference on a 4× DGX Spark Cluster Without a Switch</a><span class="oz-cl-text">Section 4 now gives the number of test rounds and requests, describes the test tools and prompts, and explains how the prefix cache was kept out of the measurement (Sections 4.4 and 4.5).</span></span></li>
 <li class="oz-cl-entry" data-type="benchmarks"><span class="oz-cl-date">8 December 2026</span><span class="oz-cl-tag oz-cl-tag--benchmarks">New LLM benchmark</span><span class="oz-cl-body"><a class="oz-cl-title" href="/llm-inference-benchmarks/amazon-ergo/8x-dgx-spark/mxfp4-vllm-tp8-spec8/">Amazon-Ergo — 8× DGX Spark</a><span class="oz-cl-text">Amazon-Ergo on eight DGX Sparks: MXFP4 weights served with vLLM across 8 nodes at TP=8, with DSpark speculative decoding (k=8) and a 256K context, measured up to 8 concurrent requests.</span></span></li>
 <li class="oz-cl-entry" data-type="vlm"><span class="oz-cl-date">8 December 2026</span><span class="oz-cl-tag oz-cl-tag--vlm">New VLM benchmark</span><span class="oz-cl-body"><a class="oz-cl-title" href="/vlm-inference-benchmarks/qwen4-35b-a3b/rtx-pro-6000/nvfp4-sglang/">Qwen4-35B-A3B — RTX PRO 6000</a><span class="oz-cl-text">Qwen4-35B-A3B on an RTX PRO 6000: NVFP4 weights served with SGLang, DFlash2 speculative decoding (k=8) and thinking on, measured with up to 240 cameras and up to 256 images per request.</span></span></li>
-<li class="oz-cl-entry" data-type="benchmarks"><span class="oz-cl-date">7 December 2026</span><span class="oz-cl-tag oz-cl-tag--benchmarks">New LLM benchmark</span><span class="oz-cl-body"><a class="oz-cl-title" href="/llm-inference-benchmarks/qwen4-35b-a3b/rtx-pro-6000/fp8-vllm-tp1-spec3/">Qwen4-35B-A3B — RTX PRO 6000</a><span class="oz-cl-text">Qwen4-35B-A3B on an RTX PRO 6000: FP8 weights served with vLLM, with MTP speculative decoding (k=3) and a 1M context, measured up to 256 concurrent requests.</span></span></li>
-<li class="oz-cl-entry" data-type="benchmarks"><span class="oz-cl-date">7 December 2026</span><span class="oz-cl-tag oz-cl-tag--benchmarks">New LLM benchmark</span><span class="oz-cl-body"><a class="oz-cl-title" href="/llm-inference-benchmarks/qwen4-35b-a3b/rtx-pro-6000/nvfp4-sglang-tp1-spec8/">Qwen4-35B-A3B — RTX PRO 6000</a><span class="oz-cl-text">Qwen4-35B-A3B on an RTX PRO 6000: NVFP4 weights served with SGLang, with DFlash2 speculative decoding (k=8) and a 1M context, measured up to 256 concurrent requests.</span></span></li>
 </ol>
 <p class="oz-cl-more"><a href="/changelog/">All changes →</a></p>
 </div>

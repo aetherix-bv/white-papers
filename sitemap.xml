@@ -381,6 +381,16 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/qwen3-8-27b/thor/bf16-vllm-tp1-spec7/"/>
   </url>
   <url>
+    <loc>https://whitepapers.aetherix.com/llm-inference-benchmarks/qwen4-35b-a3b/thor/fp8-vllm-tp1-spec7/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/qwen4-35b-a3b/thor/fp8-vllm-tp1-spec7/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/qwen4-35b-a3b/thor/fp8-vllm-tp1-spec7/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/qwen4-35b-a3b/thor/fp8-vllm-tp1-spec7/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/qwen4-35b-a3b/thor/fp8-vllm-tp1-spec7/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/qwen4-35b-a3b/thor/fp8-vllm-tp1-spec7/"/>
+  </url>
+  <url>
     <loc>https://whitepapers.aetherix.com/llm-inference-benchmarks/gpt-oss-120b/1x-dgx-spark/mxfp4-vllm-tp1/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/gpt-oss-120b/1x-dgx-spark/mxfp4-vllm-tp1/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/gpt-oss-120b/1x-dgx-spark/mxfp4-vllm-tp1/"/>
@@ -919,6 +929,16 @@
     <loc>https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/minimax-m3-1-flash/4x-dgx-spark/nvfp4-vllm-tp4-spec8/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/minimax-m3-1-flash/4x-dgx-spark/nvfp4-vllm-tp4-spec8/"/>
     <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/minimax-m3-1-flash/4x-dgx-spark/nvfp4-vllm-tp4-spec8/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/llm-inference-benchmarks/deepseek-v4-1-flash-1017/4x-dgx-spark/fp8-vllm-tp4-spec5/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/deepseek-v4-1-flash-1017/4x-dgx-spark/fp8-vllm-tp4-spec5/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/deepseek-v4-1-flash-1017/4x-dgx-spark/fp8-vllm-tp4-spec5/"/>
+  </url>
+  <url>
+    <loc>https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/deepseek-v4-1-flash-1017/4x-dgx-spark/fp8-vllm-tp4-spec5/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whitepapers.aetherix.com/llm-inference-benchmarks/deepseek-v4-1-flash-1017/4x-dgx-spark/fp8-vllm-tp4-spec5/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://whitepapers.aetherix.com/nl/llm-inference-benchmarks/deepseek-v4-1-flash-1017/4x-dgx-spark/fp8-vllm-tp4-spec5/"/>
   </url>
   <url>
     <loc>https://whitepapers.aetherix.com/llm-inference-benchmarks/glm-5-2/8x-dgx-spark/nvfp4-vllm-tp8-spec5/</loc>
